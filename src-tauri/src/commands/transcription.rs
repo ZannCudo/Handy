@@ -57,3 +57,22 @@ pub fn unload_model_manually(
     transcription_manager.request_unload();
     Ok(())
 }
+
+/// Loads the selected model now, on the hardware currently selected, instead of
+/// waiting for the next transcription.
+#[tauri::command]
+#[specta::specta]
+pub fn reload_transcription_model(
+    app: AppHandle,
+    transcription_manager: State<Arc<TranscriptionManager>>,
+) -> Result<(), String> {
+    transcription_manager.ensure_model_unlocked()?;
+    let settings = get_settings(&app);
+    if settings.model_unload_timeout == ModelUnloadTimeout::Immediately {
+        // Nothing should stay loaded: just free the old device.
+        transcription_manager.request_unload();
+    } else if !settings.selected_model.is_empty() {
+        transcription_manager.initiate_model_load(true);
+    }
+    Ok(())
+}

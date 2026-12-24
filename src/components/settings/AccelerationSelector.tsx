@@ -9,6 +9,9 @@ import type { TranscribeAcceleratorSetting } from "@/bindings";
 interface AccelerationSelectorProps {
   descriptionMode?: "tooltip" | "inline";
   grouped?: boolean;
+  disabled?: boolean;
+  /** Called once a new choice has been saved. */
+  onChanged?: () => Promise<void>;
 }
 
 /**
@@ -40,6 +43,8 @@ function decodeTranscribeValue(value: string): {
 export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
   descriptionMode = "tooltip",
   grouped = false,
+  disabled = false,
+  onChanged,
 }) => {
   const { t } = useTranslation();
   const { getSetting, updateSetting, isUpdating } = useSettings();
@@ -96,6 +101,7 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
     // Save the device first to avoid `gpu + null` being normalized to Auto.
     await updateSetting("transcribe_gpu_device", gpuDevice);
     await updateSetting("transcribe_accelerator", accelerator);
+    await onChanged?.();
   };
 
   return (
@@ -111,6 +117,7 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
         selectedValue={displayedTranscribe}
         onSelect={handleTranscribeChange}
         disabled={
+          disabled ||
           isUpdating("transcribe_accelerator") ||
           isUpdating("transcribe_gpu_device")
         }
