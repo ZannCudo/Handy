@@ -866,7 +866,7 @@ impl AudioRecordingManager {
             OverrideRequest::Mute
         } else if settings.lower_volume_while_recording {
             OverrideRequest::Lower {
-                level: f32::from(settings.lowered_volume_percent.min(100)) / 100.0,
+                level: f32::from(settings.lowered_volume_percent.clamp(1, 100)) / 100.0,
             }
         } else {
             return;

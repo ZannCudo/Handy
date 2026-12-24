@@ -19,7 +19,8 @@
     "postProcessing": "후처리",
     "history": "히스토리",
     "debug": "디버그",
-    "about": "정보"
+    "about": "정보",
+    "transcribe": "파일 받아쓰기"
   },
   "onboarding": {
     "customModelDescription": "공식 지원되지 않음",
@@ -726,7 +727,9 @@
       "showMore": "더 보기",
       "showLess": "간략히 보기",
       "dropTitle": "놓아서 받아쓰기",
-      "dropDescription": "기록에 표시됩니다."
+      "dropDescription": "기록에 표시됩니다.",
+      "saveAsText": "텍스트 파일로 저장",
+      "saveTextError": "텍스트 파일을 저장할 수 없습니다."
     },
     "debug": {
       "title": "디버그",
@@ -912,6 +915,12 @@
           "details": "Handy는 빠르고 로컬 음성-텍스트 처리를 위해 ggml를 사용합니다. Georgi Gerganov와 기여자들의 놀라운 작업에 감사드립니다."
         }
       }
+    },
+    "transcribe": {
+      "hint": "오디오나 동영상 파일을 선택하거나 이 창에 끌어다 놓으세요.",
+      "options": "텍스트 옵션",
+      "files": "내 파일",
+      "empty": "아직 받아쓴 파일이 없습니다."
     }
   },
   "footer": {

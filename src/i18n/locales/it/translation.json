@@ -19,7 +19,8 @@
     "postProcessing": "Post-Elaborazione",
     "history": "Cronologia",
     "debug": "Debug",
-    "about": "Informazioni"
+    "about": "Informazioni",
+    "transcribe": "Trascrivi"
   },
   "onboarding": {
     "customModelDescription": "Non ufficialmente supportato",
@@ -726,7 +727,9 @@
       "showMore": "Mostra di più",
       "showLess": "Mostra di meno",
       "dropTitle": "Rilascia per trascrivere",
-      "dropDescription": "Comparirà nella cronologia."
+      "dropDescription": "Comparirà nella cronologia.",
+      "saveAsText": "Salva come file di testo",
+      "saveTextError": "Impossibile salvare il file di testo."
     },
     "debug": {
       "title": "Debug",
@@ -912,6 +915,12 @@
           "details": "Handy usa ggml per il riconoscimento vocale veloce in locale. Grazie a Georgi Gerganov e collaboratori per il fantastico lavoro."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Scegli file audio o video, oppure trascinali in questa finestra.",
+      "options": "Opzioni del testo",
+      "files": "I tuoi file",
+      "empty": "Nessun file ancora trascritto."
     }
   },
   "footer": {

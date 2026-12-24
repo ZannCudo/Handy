@@ -19,7 +19,8 @@
     "postProcessing": "Efterbehandling",
     "history": "Historik",
     "debug": "Fejlfinding",
-    "about": "Om"
+    "about": "Om",
+    "transcribe": "Transskribér"
   },
   "onboarding": {
     "customModelDescription": "Ikke officielt understøttet",
@@ -726,7 +727,9 @@
       "showMore": "Vis mere",
       "showLess": "Vis mindre",
       "dropTitle": "Slip for at transskribere",
-      "dropDescription": "Den vises i historikken."
+      "dropDescription": "Den vises i historikken.",
+      "saveAsText": "Gem som tekstfil",
+      "saveTextError": "Tekstfilen kunne ikke gemmes."
     },
     "debug": {
       "title": "Fejlfinding",
@@ -912,6 +915,12 @@
           "details": "Handys lokale tale-til-tekst funktionalitet er bygget på transcribe.cpp og ggml. Tak for det fantastiske arbejde af Georgi Gerganov og bidragyderne."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Vælg lyd- eller videofiler, eller træk dem ind i vinduet.",
+      "options": "Tekstindstillinger",
+      "files": "Dine filer",
+      "empty": "Ingen filer er transskriberet endnu."
     }
   },
   "footer": {

@@ -19,7 +19,8 @@
     "postProcessing": "معالجة لاحقة",
     "history": "السجل",
     "debug": "تصحيح الأخطاء",
-    "about": "حول"
+    "about": "حول",
+    "transcribe": "تفريغ الملفات"
   },
   "onboarding": {
     "customModelDescription": "غير مدعوم رسميًا",
@@ -726,7 +727,9 @@
       "showMore": "عرض المزيد",
       "showLess": "عرض أقل",
       "dropTitle": "أفلت الملف لنسخه",
-      "dropDescription": "سيظهر في السجل."
+      "dropDescription": "سيظهر في السجل.",
+      "saveAsText": "حفظ كملف نصي",
+      "saveTextError": "تعذر حفظ الملف النصي."
     },
     "debug": {
       "title": "تصحيح الأخطاء",
@@ -912,6 +915,12 @@
           "details": ".يستخدم Handy برنامج ggml لمعالجة سريعة ومحلية لتحويل الكلام إلى نص. شكراً للعمل الرائع الذي قام به Georgi Gerganov والمساهمون"
         }
       }
+    },
+    "transcribe": {
+      "hint": "اختر ملفات صوت أو فيديو، أو أفلتها على هذه النافذة.",
+      "options": "خيارات النص",
+      "files": "ملفاتك",
+      "empty": "لم يتم تفريغ أي ملف بعد."
     }
   },
   "footer": {

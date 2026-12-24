@@ -19,7 +19,8 @@
     "postProcessing": "Nachbearbeitung",
     "history": "Verlauf",
     "debug": "Debug",
-    "about": "Info"
+    "about": "Info",
+    "transcribe": "Transkribieren"
   },
   "onboarding": {
     "customModelDescription": "Nicht offiziell unterstützt",
@@ -726,7 +727,9 @@
       "showMore": "Mehr anzeigen",
       "showLess": "Weniger anzeigen",
       "dropTitle": "Zum Transkribieren ablegen",
-      "dropDescription": "Es erscheint im Verlauf."
+      "dropDescription": "Es erscheint im Verlauf.",
+      "saveAsText": "Als Textdatei speichern",
+      "saveTextError": "Die Textdatei konnte nicht gespeichert werden."
     },
     "debug": {
       "title": "Debug",
@@ -912,6 +915,12 @@
           "details": "Handy verwendet ggml für schnelle, lokale Sprach-zu-Text-Verarbeitung. Dank an Georgi Gerganov und die Mitwirkenden für ihre großartige Arbeit."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Wähle Audio- oder Videodateien aus oder ziehe sie in dieses Fenster.",
+      "options": "Textoptionen",
+      "files": "Deine Dateien",
+      "empty": "Noch keine Dateien transkribiert."
     }
   },
   "footer": {

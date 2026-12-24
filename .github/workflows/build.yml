@@ -168,8 +168,7 @@ jobs:
         uses: humbletim/install-vulkan-sdk@v1.2
         with:
           version: 1.4.309.0
-          # Its cache step uses actions/cache@v4, which runs on deprecated Node 20.
-          cache: false
+          cache: true
 
       - name: Cache trusted-signing-cli
         if: contains(inputs.platform, 'windows') && inputs.sign-binaries
