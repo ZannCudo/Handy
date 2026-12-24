@@ -19,7 +19,8 @@
     "postProcessing": "Postprocessament",
     "history": "Historial",
     "debug": "Depuració",
-    "about": "Quant a"
+    "about": "Quant a",
+    "transcribe": "Transcriu"
   },
   "onboarding": {
     "customModelDescription": "Sense suport oficial",
@@ -726,7 +727,9 @@
       "showMore": "Mostra'n més",
       "showLess": "Mostra'n menys",
       "dropTitle": "Deixa anar per transcriure",
-      "dropDescription": "Apareixerà a l'historial."
+      "dropDescription": "Apareixerà a l'historial.",
+      "saveAsText": "Desa com a fitxer de text",
+      "saveTextError": "No s'ha pogut desar el fitxer de text."
     },
     "debug": {
       "title": "Depuració",
@@ -912,6 +915,12 @@
           "details": "La transcripció local de veu a text del Handy es basa en el transcribe.cpp i el ggml. Gràcies a la gran feina de Georgi Gerganov i dels col·laboradors."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Tria fitxers d'àudio o vídeo, o arrossega'ls a aquesta finestra.",
+      "options": "Opcions del text",
+      "files": "Els teus fitxers",
+      "empty": "Encara no s'ha transcrit cap fitxer."
     }
   },
   "footer": {

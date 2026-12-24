@@ -1,0 +1,132 @@
+name: "Publish release"
+
+# Run by hand from the Actions tab. Builds Windows and Linux (and optionally
+# Mac) and publishes a release, which installed copies update themselves from.
+# Needs one repository secret: TAURI_SIGNING_PRIVATE_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: "Also build for Mac (Apple silicon)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-release
+
+jobs:
+  create-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      release-id: ${{ steps.release.outputs.id }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Check the signing key is set
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY repository secret first."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # The version in tauri.conf.json, or the next patch number if it has
+      # already been used, so you never have to edit it by hand.
+      - name: Create draft release
+        id: release
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs')
+            const conf = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json'))
+            const parse = (v) => v.replace(/^v/, '').split('.').map(Number)
+            const newer = (a, b) => {
+              const i = [0, 1, 2].find((i) => a[i] !== b[i])
+              return i !== undefined && a[i] > b[i]
+            }
+            const releases = await github.paginate(github.rest.repos.listReleases, context.repo)
+            const tags = await github.paginate(github.rest.repos.listTags, context.repo)
+            const used = new Set([...releases.map((r) => r.tag_name), ...tags.map((t) => t.name)])
+            let version = parse(conf.version)
+            for (const release of releases.filter((r) => !r.draft)) {
+              const released = parse(release.tag_name)
+              if (!newer(version, released)) version = [released[0], released[1], released[2] + 1]
+            }
+            while (used.has(`v${version.join('.')}`)) version[2] += 1
+            const name = version.join('.')
+            const { data } = await github.rest.repos.createRelease({
+              ...context.repo,
+              tag_name: `v${name}`,
+              target_commitish: context.sha,
+              name: `v${name}`,
+              draft: true,
+              generate_release_notes: true,
+            })
+            core.setOutput('id', data.id)
+            core.setOutput('version', name)
+
+  build:
+    permissions:
+      contents: write
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: "windows-latest"
+            args: ""
+            target: "x86_64-pc-windows-msvc"
+          - platform: "ubuntu-22.04" # .deb
+            args: "--bundles deb"
+            target: "x86_64-unknown-linux-gnu"
+          - platform: "ubuntu-24.04" # AppImage and RPM
+            args: "--bundles appimage,rpm"
+            target: "x86_64-unknown-linux-gnu"
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: ${{ matrix.platform }}
+      target: ${{ matrix.target }}
+      build-args: ${{ matrix.args }}
+      release-id: ${{ needs.create-release.outputs.release-id }}
+      version: ${{ needs.create-release.outputs.version }}
+      sign-binaries: false
+    secrets: inherit
+
+  mac:
+    if: inputs.mac
+    permissions:
+      contents: write
+    needs: create-release
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: "macos-26"
+      target: "aarch64-apple-darwin"
+      build-args: "--target aarch64-apple-darwin"
+      release-id: ${{ needs.create-release.outputs.release-id }}
+      version: ${{ needs.create-release.outputs.version }}
+      sign-binaries: false
+    secrets: inherit
+
+  # Publishes only if Windows and Linux all built. A Mac failure doesn't block.
+  publish:
+    needs: [create-release, build, mac]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the release
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.repos.updateRelease({
+              ...context.repo,
+              release_id: ${{ needs.create-release.outputs.release-id }},
+              draft: false,
+              make_latest: 'true',
+            })

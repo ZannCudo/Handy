@@ -39,6 +39,11 @@ on:
         required: false
         type: string
         default: ${{ github.ref }}
+      version:
+        # Overrides the version in tauri.conf.json (used by fork releases).
+        required: false
+        type: string
+        default: ""
       is-debug-build:
         required: false
         type: boolean
@@ -77,6 +82,13 @@ jobs:
           repository: ${{ inputs.repository }}
           ref: ${{ inputs.ref }}
           fetch-depth: 0
+
+      - name: Set release version
+        if: inputs.version != ''
+        shell: bash
+        run: |
+          sed -i.bak -E 's/^(  "version": )"[^"]*"/\1"${{ inputs.version }}"/' src-tauri/tauri.conf.json
+          rm src-tauri/tauri.conf.json.bak
 
       - name: Get version from tauri.conf.json
         id: get-version
@@ -441,10 +453,12 @@ jobs:
           chmod +x "$tools_dir/linuxdeploy-${arch}.AppImage"
           "$tools_dir/linuxdeploy-${arch}.AppImage" --appimage-extract-and-run --version
 
-      - name: Build with Tauri
-        uses: tauri-apps/tauri-action@v0
+      # Export only the signing values that exist. The bundler treats an empty
+      # variable as a key and fails to parse it. The updater key is separate
+      # from code signing: unsigned builds still need it for auto-update.
+      - name: Export signing values
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_ID: ${{ inputs.sign-binaries && secrets.APPLE_ID || '' }}
           APPLE_ID_PASSWORD: ${{ inputs.sign-binaries && secrets.APPLE_ID_PASSWORD || '' }}
           APPLE_PASSWORD: ${{ inputs.sign-binaries && secrets.APPLE_PASSWORD || '' }}
@@ -455,12 +469,23 @@ jobs:
           AZURE_CLIENT_ID: ${{ inputs.sign-binaries && secrets.AZURE_CLIENT_ID || '' }}
           AZURE_CLIENT_SECRET: ${{ inputs.sign-binaries && secrets.AZURE_CLIENT_SECRET || '' }}
           AZURE_TENANT_ID: ${{ inputs.sign-binaries && secrets.AZURE_TENANT_ID || '' }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign-binaries && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign-binaries && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
-          # GPG key the bundler signs the .rpm with. RPM 6 (Fedora 45+) refuses
-          # to install unsigned packages (issue #2622).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           TAURI_SIGNING_RPM_KEY: ${{ inputs.sign-binaries && secrets.TAURI_SIGNING_RPM_KEY || '' }}
           TAURI_SIGNING_RPM_KEY_PASSPHRASE: ${{ inputs.sign-binaries && secrets.TAURI_SIGNING_RPM_KEY_PASSPHRASE || '' }}
+        run: |
+          for name in APPLE_ID APPLE_ID_PASSWORD APPLE_PASSWORD APPLE_TEAM_ID APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_TENANT_ID TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD TAURI_SIGNING_RPM_KEY TAURI_SIGNING_RPM_KEY_PASSPHRASE; do
+            value="${!name}"
+            # The key's password may legitimately be empty.
+            if [ -n "$value" ] || { [ "$name" = TAURI_SIGNING_PRIVATE_KEY_PASSWORD ] && [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; }; then
+              { echo "$name<<__END__"; echo "$value"; echo "__END__"; } >> "$GITHUB_ENV"
+            fi
+          done
+
+      - name: Build with Tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # The Vulkan loader and Wayland client library must come from the host
           # graphics stack. Bundling Ubuntu's copies ahead of the system libraries can
           # prevent a newer distro's Vulkan ICD or Mesa stack from loading.

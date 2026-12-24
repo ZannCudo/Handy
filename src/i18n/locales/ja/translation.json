@@ -19,7 +19,8 @@
     "postProcessing": "後処理",
     "history": "履歴",
     "debug": "デバッグ",
-    "about": "概要"
+    "about": "概要",
+    "transcribe": "文字起こし"
   },
   "onboarding": {
     "customModelDescription": "公式サポート対象外",
@@ -726,7 +727,9 @@
       "showMore": "もっと見る",
       "showLess": "閉じる",
       "dropTitle": "ドロップして文字起こし",
-      "dropDescription": "履歴に表示されます。"
+      "dropDescription": "履歴に表示されます。",
+      "saveAsText": "テキストファイルとして保存",
+      "saveTextError": "テキストファイルを保存できませんでした。"
     },
     "debug": {
       "title": "デバッグ",
@@ -912,6 +915,12 @@
           "details": "Handy のローカルの音声からテキストへの文字起こしは transcribe.cpp と ggml を基盤としています。Georgi Gerganov 氏と貢献者の皆様の素晴らしい仕事に感謝します。"
         }
       }
+    },
+    "transcribe": {
+      "hint": "音声または動画ファイルを選択するか、このウィンドウにドロップしてください。",
+      "options": "テキストの設定",
+      "files": "ファイル",
+      "empty": "文字起こししたファイルはまだありません。"
     }
   },
   "footer": {

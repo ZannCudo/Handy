@@ -10,8 +10,8 @@ import { readFile } from "@tauri-apps/plugin-fs";
 import {
   Check,
   Copy,
+  Download,
   FileAudio,
-  FilePlus,
   FolderOpen,
   RotateCcw,
   Star,
@@ -19,6 +19,8 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { save } from "@tauri-apps/plugin-dialog";
+import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { notify } from "@/stores/noticeStore";
 import {
   commands,
@@ -35,11 +37,7 @@ import { formatDateTime } from "@/utils/dateFormat";
 import { AudioPlayer, AudioPlayerGroup } from "../../ui/AudioPlayer";
 import { Button } from "../../ui/Button";
 import { copyToClipboard } from "./clipboard";
-import {
-  pickAndTranscribeFiles,
-  useFileReadsStore,
-  type FileRead,
-} from "./transcribeFiles";
+import { useFileReadsStore, type FileRead } from "./transcribeFiles";
 
 const IconButton: React.FC<{
   onClick: () => void;
@@ -107,7 +105,7 @@ interface HeaderButtonProps {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const HeaderButton: React.FC<HeaderButtonProps> = ({
+export const HeaderButton: React.FC<HeaderButtonProps> = ({
   onClick,
   label,
   icon: Icon,
@@ -124,7 +122,14 @@ const HeaderButton: React.FC<HeaderButtonProps> = ({
   </Button>
 );
 
-export const HistorySettings: React.FC = () => {
+interface HistoryListProps {
+  /** Only entries made from files, for the Transcribe tab. */
+  filesOnly?: boolean;
+}
+
+export const HistoryList: React.FC<HistoryListProps> = ({
+  filesOnly = false,
+}) => {
   const { t } = useTranslation();
   const osType = useOsType();
   const jobs = useTranscriptionJobsStore((state) => state.jobs);
@@ -178,6 +183,10 @@ export const HistorySettings: React.FC = () => {
     loadPage();
   }, [loadPage]);
 
+  const shown = filesOnly
+    ? entries.filter((entry) => entry.source_name)
+    : entries;
+
   // Infinite scroll via IntersectionObserver
   useEffect(() => {
     if (loading) return;
@@ -200,7 +209,9 @@ export const HistorySettings: React.FC = () => {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [loading, hasMore, loadPage]);
+    // `entries.length`: a page with no files leaves the sentinel in view, and
+    // observing it afresh loads the next one.
+  }, [loading, hasMore, loadPage, entries.length]);
 
   // Listen for new entries added from the transcription pipeline
   useEffect(() => {
@@ -283,26 +294,6 @@ export const HistorySettings: React.FC = () => {
     }
   };
 
-  const transcribeFile = async () => {
-    try {
-      await pickAndTranscribeFiles();
-    } catch (error) {
-      console.error("Failed to pick a file to transcribe:", error);
-      notify({ title: t("settings.history.transcribeFailed") });
-    }
-  };
-
-  const openRecordingsFolder = async () => {
-    try {
-      const result = await commands.openRecordingsFolder();
-      if (result.status !== "ok") {
-        throw new Error(String(result.error));
-      }
-    } catch (error) {
-      console.error("Failed to open recordings folder:", error);
-    }
-  };
-
   let content: React.ReactNode;
 
   if (loading) {
@@ -311,10 +302,12 @@ export const HistorySettings: React.FC = () => {
         {t("settings.history.loading")}
       </div>
     );
-  } else if (entries.length === 0 && reads.length === 0) {
+  } else if (shown.length === 0 && reads.length === 0 && !hasMore) {
     content = (
       <div className="px-4 py-3 text-center text-ink-2">
-        {t("settings.history.empty")}
+        {filesOnly
+          ? t("settings.transcribe.empty")
+          : t("settings.history.empty")}
       </div>
     );
   } else {
@@ -325,7 +318,7 @@ export const HistorySettings: React.FC = () => {
             {reads.map((read) => (
               <FileReadRow key={`read-${read.id}`} read={read} />
             ))}
-            {entries.map((entry) => (
+            {shown.map((entry) => (
               <HistoryEntryComponent
                 key={entry.id}
                 entry={entry}
@@ -347,30 +340,48 @@ export const HistorySettings: React.FC = () => {
   }
 
   return (
+    <div className="bg-background border border-line rounded-lg overflow-visible">
+      {content}
+    </div>
+  );
+};
+
+export const OpenRecordingsButton: React.FC = () => {
+  const { t } = useTranslation();
+
+  const openRecordingsFolder = async () => {
+    try {
+      const result = await commands.openRecordingsFolder();
+      if (result.status !== "ok") {
+        throw new Error(String(result.error));
+      }
+    } catch (error) {
+      console.error("Failed to open recordings folder:", error);
+    }
+  };
+
+  return (
+    <HeaderButton
+      onClick={openRecordingsFolder}
+      label={t("settings.history.openFolder")}
+      icon={FolderOpen}
+    />
+  );
+};
+
+export const HistorySettings: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
       <div className="space-y-2">
         <div className="px-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-xs font-medium text-ink-3 uppercase tracking-wide">
-              {t("settings.history.title")}
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            <HeaderButton
-              onClick={transcribeFile}
-              label={t("settings.history.transcribeFile")}
-              icon={FilePlus}
-            />
-            <HeaderButton
-              onClick={openRecordingsFolder}
-              label={t("settings.history.openFolder")}
-              icon={FolderOpen}
-            />
-          </div>
+          <h2 className="text-xs font-medium text-ink-3 uppercase tracking-wide">
+            {t("settings.history.title")}
+          </h2>
+          <OpenRecordingsButton />
         </div>
-        <div className="bg-background border border-line rounded-lg overflow-visible">
-          {content}
-        </div>
+        <HistoryList />
       </div>
     </div>
   );
@@ -444,6 +455,20 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
     setTimeout(() => setShowCopied(false), 2000);
   };
 
+  const handleSaveText = async () => {
+    try {
+      const name = (entry.source_name ?? "transcript").replace(/\.[^.]+$/, "");
+      const path = await save({
+        defaultPath: `${name}.txt`,
+        filters: [{ name: "Text", extensions: ["txt"] }],
+      });
+      if (path) await writeTextFile(path, entry.transcription_text);
+    } catch (error) {
+      console.error("Failed to save the transcript:", error);
+      notify({ title: t("settings.history.saveTextError") });
+    }
+  };
+
   const handleDeleteEntry = async () => {
     try {
       await deleteAudio(entry.id);
@@ -491,6 +516,15 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
               <Copy width={16} height={16} />
             )}
           </IconButton>
+          {entry.source_name && (
+            <IconButton
+              onClick={handleSaveText}
+              disabled={!hasTranscription || retrying}
+              title={t("settings.history.saveAsText")}
+            >
+              <Download width={16} height={16} />
+            </IconButton>
+          )}
           <IconButton
             onClick={onToggleSaved}
             active={entry.saved}

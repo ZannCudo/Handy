@@ -205,3 +205,33 @@ pub fn complete_onboarding(app: AppHandle) -> Result<(), String> {
     crate::settings::write_settings(&app, settings);
     Ok(())
 }
+
+/// Updates a portable install in place. The installer keeps a folder marked as
+/// portable portable, so it only has to be told which folder we run from.
+#[tauri::command]
+#[specta::specta]
+pub async fn install_portable_update(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_updater::UpdaterExt;
+
+    if !cfg!(windows) || !crate::portable::is_portable() {
+        return Err("Only portable Windows installs update this way".into());
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let dir = exe.parent().ok_or("No app folder")?.display().to_string();
+    let dir = dir.strip_prefix(r"\\?\").unwrap_or(&dir);
+
+    let update = app
+        .updater_builder()
+        // NSIS requires /D= to be last and unquoted, spaces included.
+        .installer_arg(format!("/D={dir}"))
+        .build()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?
+        .ok_or("No update available")?;
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|e| e.to_string())
+}

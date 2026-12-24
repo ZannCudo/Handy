@@ -19,7 +19,8 @@
     "postProcessing": "Post proceso",
     "history": "Historial",
     "debug": "Depuración",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "transcribe": "Transcribir"
   },
   "onboarding": {
     "customModelDescription": "Sin soporte oficial",
@@ -726,7 +727,9 @@
       "showMore": "Mostrar más",
       "showLess": "Mostrar menos",
       "dropTitle": "Suelta para transcribir",
-      "dropDescription": "Aparecerá en el historial."
+      "dropDescription": "Aparecerá en el historial.",
+      "saveAsText": "Guardar como archivo de texto",
+      "saveTextError": "No se pudo guardar el archivo de texto."
     },
     "debug": {
       "title": "Depuración",
@@ -912,6 +915,12 @@
           "details": "El habla a texto local de Handy está construido sobre transcribe.cpp y ggml. Gracias al increíble trabajo de Georgi Gerganov y colaboradores."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Elige archivos de audio o vídeo, o arrástralos a esta ventana.",
+      "options": "Opciones de texto",
+      "files": "Tus archivos",
+      "empty": "Aún no has transcrito ningún archivo."
     }
   },
   "footer": {

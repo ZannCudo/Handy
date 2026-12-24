@@ -124,6 +124,15 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
 
     const portable = await commands.isPortable();
     if (portable) {
+      // Windows updates in place; the app closes and reopens by itself. The
+      // download dialog is the fallback.
+      if (platform() === "windows") {
+        setIsInstalling(true);
+        const result = await commands.installPortableUpdate();
+        setIsInstalling(false);
+        if (result.status === "ok") return;
+        console.error("Portable update failed:", result.error);
+      }
       setShowPortableUpdateDialog(true);
       return;
     }

@@ -39,11 +39,7 @@ import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
 // flow is first-run onboarding; the rest are single screens for returning users.
 type OnboardingStep =
-  | "flow"
-  | "permissions"
-  | "migration"
-  | "replaceModel"
-  | "done";
+  "flow" | "permissions" | "migration" | "replaceModel" | "done";
 
 const renderSettingsContent = (
   section: SidebarSection,
@@ -84,7 +80,7 @@ function App() {
   const [migrationModelId, setMigrationModelId] = useState<string | null>(null);
   const [currentSection, setCurrentSection] =
     useState<SidebarSection>("general");
-  const showHistory = useCallback(() => setCurrentSection("history"), []);
+  const showTranscribe = useCallback(() => setCurrentSection("transcribe"), []);
   const { settings, updateSetting } = useSettings();
   const direction = getLanguageDirection(i18n.language);
   const refreshAudioDevices = useSettingsStore(
@@ -350,8 +346,8 @@ function App() {
           </div>
         </div>
         {/* Fixed footer at bottom */}
-        <Footer onShowHistory={showHistory} />
-        <FileDropOverlay onDropped={showHistory} />
+        <Footer onShowHistory={showTranscribe} />
+        <FileDropOverlay onDropped={showTranscribe} />
       </div>
     );
   }

@@ -1,6 +1,15 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Cog, FlaskConical, History, Info, Sparkles, Cpu } from "lucide-react";
+import {
+  Cog,
+  FlaskConical,
+  FileAudio,
+  History,
+  Info,
+  Sparkles,
+  Cpu,
+} from "lucide-react";
+import { TranscribeSettings } from "./settings/transcribe/TranscribeSettings";
 import HandyTextLogo from "./icons/HandyTextLogo";
 import HandyHand from "./icons/HandyHand";
 import { useSettings } from "../hooks/useSettings";
@@ -36,6 +45,12 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.general",
     icon: HandyHand,
     component: GeneralSettings,
+    enabled: () => true,
+  },
+  transcribe: {
+    labelKey: "sidebar.transcribe",
+    icon: FileAudio,
+    component: TranscribeSettings,
     enabled: () => true,
   },
   history: {

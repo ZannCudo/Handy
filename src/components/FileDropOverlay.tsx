@@ -26,7 +26,7 @@ export const FileDropOverlay: React.FC<FileDropOverlayProps> = ({
       } else if (payload.type === "drop") {
         setDragging(false);
         if (payload.paths.length === 0) return;
-        // History shows each file while it's read.
+        // The Transcribe tab shows each file while it's read.
         onDropped();
         await transcribeFiles(payload.paths);
       }

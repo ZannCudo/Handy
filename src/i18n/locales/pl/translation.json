@@ -19,7 +19,8 @@
     "postProcessing": "Postproces",
     "history": "Historia",
     "debug": "Debugowanie",
-    "about": "O programie"
+    "about": "O programie",
+    "transcribe": "Transkrypcja"
   },
   "onboarding": {
     "customModelDescription": "Nieoficjalnie wspierane",
@@ -726,7 +727,9 @@
       "showMore": "Pokaż więcej",
       "showLess": "Pokaż mniej",
       "dropTitle": "Upuść, aby transkrybować",
-      "dropDescription": "Pojawi się w historii."
+      "dropDescription": "Pojawi się w historii.",
+      "saveAsText": "Zapisz jako plik tekstowy",
+      "saveTextError": "Nie udało się zapisać pliku tekstowego."
     },
     "debug": {
       "title": "Debugowanie",
@@ -912,6 +915,12 @@
           "details": "Handy używa ggml do szybkiego, lokalnego przetwarzania mowy na tekst. Dzięki niesamowitej pracy Georgi Gerganova i współtwórców."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Wybierz pliki audio lub wideo albo upuść je w tym oknie.",
+      "options": "Opcje tekstu",
+      "files": "Twoje pliki",
+      "empty": "Nie przepisano jeszcze żadnych plików."
     }
   },
   "footer": {

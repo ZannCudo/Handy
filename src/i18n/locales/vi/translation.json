@@ -19,7 +19,8 @@
     "postProcessing": "Xử lý sau",
     "history": "Lịch sử",
     "debug": "Gỡ lỗi",
-    "about": "Giới thiệu"
+    "about": "Giới thiệu",
+    "transcribe": "Chép lời"
   },
   "onboarding": {
     "customModelDescription": "Không được hỗ trợ chính thức",
@@ -726,7 +727,9 @@
       "showMore": "Xem thêm",
       "showLess": "Thu gọn",
       "dropTitle": "Thả để chép lời",
-      "dropDescription": "Nó sẽ xuất hiện trong Lịch sử."
+      "dropDescription": "Nó sẽ xuất hiện trong Lịch sử.",
+      "saveAsText": "Lưu thành tệp văn bản",
+      "saveTextError": "Không thể lưu tệp văn bản."
     },
     "debug": {
       "title": "Gỡ lỗi",
@@ -912,6 +915,12 @@
           "details": "Handy sử dụng ggml để xử lý chuyển đổi giọng nói thành văn bản nhanh, cục bộ. Cảm ơn công việc tuyệt vời của Georgi Gerganov và các cộng tác viên."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Chọn tệp âm thanh hoặc video, hoặc thả chúng vào cửa sổ này.",
+      "options": "Tùy chọn văn bản",
+      "files": "Tệp của bạn",
+      "empty": "Chưa có tệp nào được chép lời."
     }
   },
   "footer": {

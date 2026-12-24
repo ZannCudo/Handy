@@ -19,7 +19,8 @@
     "postProcessing": "Pós-Processamento",
     "history": "Histórico",
     "debug": "Depuração",
-    "about": "Sobre"
+    "about": "Sobre",
+    "transcribe": "Transcrever"
   },
   "onboarding": {
     "customModelDescription": "Não suportado oficialmente",
@@ -726,7 +727,9 @@
       "showMore": "Mostrar mais",
       "showLess": "Mostrar menos",
       "dropTitle": "Solte para transcrever",
-      "dropDescription": "Ele aparecerá no histórico."
+      "dropDescription": "Ele aparecerá no histórico.",
+      "saveAsText": "Guardar como ficheiro de texto",
+      "saveTextError": "Não foi possível guardar o ficheiro de texto."
     },
     "debug": {
       "title": "Depuração",
@@ -912,6 +915,12 @@
           "details": "O Handy usa ggml para processamento rápido e local de fala para texto. Agradecemos ao incrível trabalho de Georgi Gerganov e colaboradores."
         }
       }
+    },
+    "transcribe": {
+      "hint": "Escolha ficheiros de áudio ou vídeo, ou largue-os nesta janela.",
+      "options": "Opções de texto",
+      "files": "Os seus ficheiros",
+      "empty": "Ainda não há ficheiros transcritos."
     }
   },
   "footer": {
