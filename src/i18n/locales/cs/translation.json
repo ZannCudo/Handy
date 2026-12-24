@@ -19,8 +19,7 @@
     "postProcessing": "Následné zpracování",
     "history": "Historie",
     "debug": "Ladění",
-    "about": "O aplikaci",
-    "transcribe": "Přepis"
+    "about": "O aplikaci"
   },
   "onboarding": {
     "customModelDescription": "Oficiálně nepodporováno",
@@ -727,9 +726,7 @@
       "showMore": "Zobrazit více",
       "showLess": "Zobrazit méně",
       "dropTitle": "Pusťte pro přepis",
-      "dropDescription": "Zobrazí se v historii.",
-      "saveAsText": "Uložit jako textový soubor",
-      "saveTextError": "Textový soubor se nepodařilo uložit."
+      "dropDescription": "Zobrazí se v historii."
     },
     "debug": {
       "title": "Ladění",
@@ -915,12 +912,6 @@
           "details": "Handy používá ggml pro rychlé lokální zpracování řeči na text. Díky skvělé práci Georgiho Gerganova a přispěvatelů."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Vyberte zvukové nebo video soubory, případně je přetáhněte do tohoto okna.",
-      "options": "Možnosti textu",
-      "files": "Vaše soubory",
-      "empty": "Zatím nebyly přepsány žádné soubory."
     }
   },
   "footer": {

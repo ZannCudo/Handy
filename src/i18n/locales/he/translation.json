@@ -19,8 +19,7 @@
     "postProcessing": "עיבוד משלים",
     "history": "היסטוריה",
     "debug": "ניפוי שגיאות",
-    "about": "אודות",
-    "transcribe": "תמלול"
+    "about": "אודות"
   },
   "onboarding": {
     "customModelDescription": "לא נתמך באופן רשמי",
@@ -727,9 +726,7 @@
       "showMore": "הצג עוד",
       "showLess": "הצג פחות",
       "dropTitle": "שחררו כדי לתמלל",
-      "dropDescription": "הוא יופיע בהיסטוריה.",
-      "saveAsText": "שמירה כקובץ טקסט",
-      "saveTextError": "לא ניתן היה לשמור את קובץ הטקסט."
+      "dropDescription": "הוא יופיע בהיסטוריה."
     },
     "debug": {
       "title": "ניפוי שגיאות",
@@ -915,12 +912,6 @@
           "details": "Handy משתמש ב-ggml לתמלול מהיר ומקומי. תודה לעבודה המדהימה של Georgi Gerganov וכל התורמים."
         }
       }
-    },
-    "transcribe": {
-      "hint": "בחרו קובצי שמע או וידאו, או גררו אותם לחלון הזה.",
-      "options": "אפשרויות טקסט",
-      "files": "הקבצים שלך",
-      "empty": "עדיין לא תומללו קבצים."
     }
   },
   "footer": {

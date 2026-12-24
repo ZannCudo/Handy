@@ -19,8 +19,7 @@
     "postProcessing": "后处理",
     "history": "历史记录",
     "debug": "调试",
-    "about": "关于",
-    "transcribe": "转录"
+    "about": "关于"
   },
   "onboarding": {
     "customModelDescription": "非官方支持",
@@ -727,9 +726,7 @@
       "showMore": "显示更多",
       "showLess": "收起",
       "dropTitle": "拖放到此处进行转录",
-      "dropDescription": "它会出现在历史记录中。",
-      "saveAsText": "另存为文本文件",
-      "saveTextError": "无法保存文本文件。"
+      "dropDescription": "它会出现在历史记录中。"
     },
     "debug": {
       "title": "调试",
@@ -915,12 +912,6 @@
           "details": "Handy 使用 ggml 进行快速的本地语音转文字处理。感谢 Georgi Gerganov 和贡献者们的出色工作。"
         }
       }
-    },
-    "transcribe": {
-      "hint": "选择音频或视频文件，或将其拖放到此窗口。",
-      "options": "文本选项",
-      "files": "你的文件",
-      "empty": "尚未转录任何文件。"
     }
   },
   "footer": {

@@ -19,8 +19,7 @@
     "postProcessing": "Post-traitement",
     "history": "Historique",
     "debug": "Débogage",
-    "about": "À propos",
-    "transcribe": "Transcrire"
+    "about": "À propos"
   },
   "onboarding": {
     "customModelDescription": "Non officiellement pris en charge",
@@ -727,9 +726,7 @@
       "showMore": "Afficher plus",
       "showLess": "Afficher moins",
       "dropTitle": "Déposez pour transcrire",
-      "dropDescription": "Il apparaîtra dans l'historique.",
-      "saveAsText": "Enregistrer en fichier texte",
-      "saveTextError": "Impossible d'enregistrer le fichier texte."
+      "dropDescription": "Il apparaîtra dans l'historique."
     },
     "debug": {
       "title": "Débogage",
@@ -915,12 +912,6 @@
           "details": "Handy utilise ggml pour un traitement rapide et local de la parole en texte. Merci au travail incroyable de Georgi Gerganov et des contributeurs."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Choisissez des fichiers audio ou vidéo, ou déposez-les dans cette fenêtre.",
-      "options": "Options de texte",
-      "files": "Vos fichiers",
-      "empty": "Aucun fichier transcrit pour l'instant."
     }
   },
   "footer": {

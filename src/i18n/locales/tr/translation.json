@@ -19,8 +19,7 @@
     "postProcessing": "Son İşlem",
     "history": "Geçmiş",
     "debug": "Hata Ayıklama",
-    "about": "Hakkında",
-    "transcribe": "Yazıya Dök"
+    "about": "Hakkında"
   },
   "onboarding": {
     "customModelDescription": "Resmi olarak desteklenmiyor",
@@ -727,9 +726,7 @@
       "showMore": "Daha fazla göster",
       "showLess": "Daha az göster",
       "dropTitle": "Yazıya dökmek için bırakın",
-      "dropDescription": "Geçmiş'te görünecek.",
-      "saveAsText": "Metin dosyası olarak kaydet",
-      "saveTextError": "Metin dosyası kaydedilemedi."
+      "dropDescription": "Geçmiş'te görünecek."
     },
     "debug": {
       "title": "Hata Ayıklama",
@@ -915,12 +912,6 @@
           "details": "Handy'nin yerel konuşmadan metne dönüştürme özelliği transcribe.cpp ve ggml üzerine kuruludur. Georgi Gerganov'a ve katkıda bulunanlara harika çalışmaları için teşekkür ederiz."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Ses veya video dosyaları seçin ya da bu pencereye bırakın.",
-      "options": "Metin seçenekleri",
-      "files": "Dosyalarınız",
-      "empty": "Henüz yazıya dökülen dosya yok."
     }
   },
   "footer": {

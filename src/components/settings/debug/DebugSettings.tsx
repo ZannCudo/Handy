@@ -5,6 +5,7 @@ import { LogLevelSelector } from "./LogLevelSelector";
 import { LiveLogViewer } from "./LiveLogViewer";
 import { PasteDelay } from "./PasteDelay";
 import { HoldThreshold } from "./HoldThreshold";
+import { ReliablePasteToggle } from "./ReliablePaste";
 import { RecordingBuffer } from "./RecordingBuffer";
 import { UnmuteDelay } from "./UnmuteDelay";
 import { LanguageDetectionWindow } from "./LanguageDetectionWindow";
@@ -67,6 +68,7 @@ export const DebugSettings: React.FC<DebugSettingsProps> = ({
           labelKey="settings.debug.pasteDelayAfter.title"
           descriptionKey="settings.debug.pasteDelayAfter.description"
         />
+        <ReliablePasteToggle descriptionMode="tooltip" grouped={true} />
         <HoldThreshold descriptionMode="tooltip" grouped={true} />
         <RecordingBuffer descriptionMode="tooltip" grouped={true} />
         <UnmuteDelay descriptionMode="tooltip" grouped={true} />

@@ -19,8 +19,7 @@
     "postProcessing": "Efterbearbetning",
     "history": "Historik",
     "debug": "Felsökning",
-    "about": "Om",
-    "transcribe": "Transkribera"
+    "about": "Om"
   },
   "onboarding": {
     "customModelDescription": "Stöds inte officiellt",
@@ -727,9 +726,7 @@
       "showMore": "Visa mer",
       "showLess": "Visa mindre",
       "dropTitle": "Släpp för att transkribera",
-      "dropDescription": "Den visas i historiken.",
-      "saveAsText": "Spara som textfil",
-      "saveTextError": "Det gick inte att spara textfilen."
+      "dropDescription": "Den visas i historiken."
     },
     "debug": {
       "title": "Felsökning",
@@ -915,12 +912,6 @@
           "details": "Handy använder ggml för snabb, lokal tal-till-text-behandling. Tack till det fantastiska arbete som utförts av Georgi Gerganov med medarbetare."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Välj ljud- eller videofiler, eller släpp dem i det här fönstret.",
-      "options": "Textalternativ",
-      "files": "Dina filer",
-      "empty": "Inga filer har transkriberats ännu."
     }
   },
   "footer": {

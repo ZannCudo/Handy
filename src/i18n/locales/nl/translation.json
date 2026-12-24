@@ -19,8 +19,7 @@
     "postProcessing": "Naverwerking",
     "history": "Geschiedenis",
     "debug": "Probleemoplossing",
-    "about": "Over Handy",
-    "transcribe": "Transcriberen"
+    "about": "Over Handy"
   },
   "onboarding": {
     "customModelDescription": "Niet officieel ondersteund",
@@ -727,9 +726,7 @@
       "showMore": "Meer tonen",
       "showLess": "Minder tonen",
       "dropTitle": "Loslaten om te transcriberen",
-      "dropDescription": "Het verschijnt in de geschiedenis.",
-      "saveAsText": "Opslaan als tekstbestand",
-      "saveTextError": "Het tekstbestand kon niet worden opgeslagen."
+      "dropDescription": "Het verschijnt in de geschiedenis."
     },
     "debug": {
       "title": "Probleemoplossing",
@@ -915,12 +912,6 @@
           "details": "Handy's lokale spraak-naar-tekst is gebouwd op transcribe.cpp en ggml. Met dank aan het geweldige werk van Georgi Gerganov en alle bijdragers."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Kies audio- of videobestanden, of sleep ze naar dit venster.",
-      "options": "Tekstopties",
-      "files": "Je bestanden",
-      "empty": "Nog geen bestanden getranscribeerd."
     }
   },
   "footer": {

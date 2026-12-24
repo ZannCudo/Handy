@@ -19,8 +19,7 @@
     "postProcessing": "Post Process",
     "history": "History",
     "debug": "Debug",
-    "about": "About",
-    "transcribe": "Transcribe"
+    "about": "About"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -727,9 +726,7 @@
       "showMore": "Show more",
       "showLess": "Show less",
       "dropTitle": "Drop to transcribe",
-      "dropDescription": "It'll show up in History.",
-      "saveAsText": "Save as text file",
-      "saveTextError": "Couldn't save the text file."
+      "dropDescription": "It'll show up in History."
     },
     "debug": {
       "title": "Debug",
@@ -915,12 +912,6 @@
           "details": "Handy's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Choose audio or video files, or drop them onto this window.",
-      "options": "Text options",
-      "files": "Your files",
-      "empty": "No files transcribed yet."
     }
   },
   "footer": {

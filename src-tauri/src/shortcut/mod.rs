@@ -1414,7 +1414,7 @@ pub fn change_lower_volume_while_recording_setting(
 #[specta::specta]
 pub fn change_lowered_volume_percent_setting(app: AppHandle, percent: u8) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
-    settings.lowered_volume_percent = percent.clamp(1, 100);
+    settings.lowered_volume_percent = percent.min(100);
     settings::write_settings(&app, settings);
     Ok(())
 }

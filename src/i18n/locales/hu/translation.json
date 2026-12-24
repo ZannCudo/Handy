@@ -19,8 +19,7 @@
     "postProcessing": "Utófeldolgozás",
     "history": "Előzmények",
     "debug": "Hibakeresés",
-    "about": "Névjegy",
-    "transcribe": "Átírás"
+    "about": "Névjegy"
   },
   "onboarding": {
     "customModelDescription": "Hivatalosan nem támogatott",
@@ -727,9 +726,7 @@
       "showMore": "Több megjelenítése",
       "showLess": "Kevesebb megjelenítése",
       "dropTitle": "Engedd el az átíráshoz",
-      "dropDescription": "Megjelenik az Előzményekben.",
-      "saveAsText": "Mentés szövegfájlként",
-      "saveTextError": "A szövegfájlt nem sikerült menteni."
+      "dropDescription": "Megjelenik az Előzményekben."
     },
     "debug": {
       "title": "Hibakeresés",
@@ -915,12 +912,6 @@
           "details": "A Handy helyi beszédfelismerése a transcribe.cpp-re és a ggml-re épül. Köszönet Georgi Gerganov és a közreműködők csodálatos munkájáért."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Válasszon hang- vagy videófájlokat, vagy húzza őket ebbe az ablakba.",
-      "options": "Szövegbeállítások",
-      "files": "Az Ön fájljai",
-      "empty": "Még nincs átírt fájl."
     }
   },
   "footer": {

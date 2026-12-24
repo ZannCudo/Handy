@@ -19,8 +19,7 @@
     "postProcessing": "Pascaproses",
     "history": "Riwayat",
     "debug": "Debug",
-    "about": "Tentang",
-    "transcribe": "Transkripsi"
+    "about": "Tentang"
   },
   "onboarding": {
     "customModelDescription": "Tidak didukung secara resmi",
@@ -727,9 +726,7 @@
       "showMore": "Tampilkan lebih banyak",
       "showLess": "Tampilkan lebih sedikit",
       "dropTitle": "Lepaskan untuk mentranskripsi",
-      "dropDescription": "Akan muncul di Riwayat.",
-      "saveAsText": "Simpan sebagai berkas teks",
-      "saveTextError": "Berkas teks tidak dapat disimpan."
+      "dropDescription": "Akan muncul di Riwayat."
     },
     "debug": {
       "title": "Debug",
@@ -915,12 +912,6 @@
           "details": "Fitur ucapan-ke-teks lokal Handy dibangun menggunakan transcribe.cpp dan ggml. Terima kasih kepada Georgi Gerganov dan para kontributor atas karya luar biasa mereka."
         }
       }
-    },
-    "transcribe": {
-      "hint": "Pilih berkas audio atau video, atau jatuhkan ke jendela ini.",
-      "options": "Opsi teks",
-      "files": "Berkas Anda",
-      "empty": "Belum ada berkas yang ditranskripsi."
     }
   },
   "footer": {
