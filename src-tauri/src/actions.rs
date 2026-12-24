@@ -659,13 +659,14 @@ impl ShortcutAction for TranscribeAction {
                     // The start chime is a readiness cue, so it must follow the
                     // first real input callback rather than Stream::play() or a
                     // fixed delay. The helper returns immediately when feedback
-                    // is disabled; mute still follows the same readiness point.
+                    // is disabled; mute/lowering still follows the same readiness point.
                     if rm_clone.is_recording_readiness_current(generation) {
+                        if get_settings(&app_clone).audio_feedback {
+                            rm_clone.release_output_for_cue(generation);
+                        }
                         play_feedback_sound_blocking(&app_clone, SoundType::Start);
                     }
-                    if rm_clone.is_recording_readiness_current(generation) {
-                        rm_clone.apply_mute();
-                    }
+                    rm_clone.apply_output_override(generation);
                 });
             }
             Err(e) => {
@@ -729,11 +730,13 @@ impl ShortcutAction for TranscribeAction {
             show_transcribing_overlay(app);
         }
 
-        // Unmute before playing audio feedback so the stop sound is audible
-        rm.remove_mute();
-
-        // Play audio feedback for recording stop
-        play_feedback_sound(app, SoundType::Stop);
+        // While we hold the output muted or lowered, the stop sound waits until
+        // the output is restored (after capture has ended), so it is audible.
+        // Otherwise it plays right away.
+        let play_stop_sound_after_restore = rm.is_output_overridden();
+        if !play_stop_sound_after_restore {
+            play_feedback_sound(app, SoundType::Stop);
+        }
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
         let post_process = self.post_process;
@@ -747,7 +750,15 @@ impl ShortcutAction for TranscribeAction {
             );
 
             let stop_recording_time = Instant::now();
-            if let Some(samples) = rm.stop_recording(&binding_id, cancel_generation) {
+            let sound_app = ah.clone();
+            let on_output_restored = move || {
+                if play_stop_sound_after_restore {
+                    play_feedback_sound(&sound_app, SoundType::Stop);
+                }
+            };
+            if let Some(samples) =
+                rm.stop_recording(&binding_id, cancel_generation, on_output_restored)
+            {
                 // Read now: by the time transcribing ends, another take may
                 // have replaced it.
                 let input_silent = rm.last_input_silent();

@@ -463,6 +463,14 @@
       "volume": {
         "title": "Hangerő",
         "description": "A hangjelzések hangerejének beállítása"
+      },
+      "lowerVolume": {
+        "label": "Hangerő csökkentése felvétel közben",
+        "description": "Felvétel közben lehalkítja a számítógépet, majd visszaállítja a hangerőt. Nincs hatása, amíg a(z) „Némítás felvétel közben” be van kapcsolva."
+      },
+      "loweredVolume": {
+        "title": "Csökkentett hangerő",
+        "description": "A felvétel alatti hangerő. Ha már halkabb, nem változik."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "A billentyűesemények rendesen eljutnak a Handyhez.",
         "verdictNoEvents": "Nem érkezett esemény. Nyomtál meg billentyűket a teszt alatt?",
         "failed": "A diagnosztika sikertelen: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Hang-visszakapcsolás késleltetése",
+        "description": "Mennyi ideig marad némítva vagy lehalkítva a hang, miután a felvétel teljesen leállt."
       }
     },
     "about": {

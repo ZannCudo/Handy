@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volume",
         "description": "Ajustar o volume dos sons de feedback de áudio"
+      },
+      "lowerVolume": {
+        "label": "Reduzir o volume durante a gravação",
+        "description": "Baixa o volume do computador durante a gravação e depois restaura-o. Não tem efeito enquanto «Silenciar Durante Gravação» estiver ativado."
+      },
+      "loweredVolume": {
+        "title": "Volume reduzido",
+        "description": "O volume usado durante a gravação. Se já for mais baixo, não é alterado."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Os eventos de tecla estão chegando normalmente ao Handy.",
         "verdictNoEvents": "Nenhum evento capturado — você pressionou alguma tecla durante o teste?",
         "failed": "Falha no diagnóstico: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Atraso para repor o som",
+        "description": "Quanto tempo o som permanece silenciado ou reduzido depois de a gravação parar por completo."
       }
     },
     "about": {

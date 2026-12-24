@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volume",
         "description": "Pas het volume van de geluidsfeedback aan"
+      },
+      "lowerVolume": {
+        "label": "Volume verlagen tijdens opnemen",
+        "description": "Zet het volume van je computer lager tijdens het opnemen en herstelt het daarna. Heeft geen effect zolang ‘Dempen tijdens opname’ aan staat."
+      },
+      "loweredVolume": {
+        "title": "Verlaagd volume",
+        "description": "Het volume tijdens het opnemen. Een volume dat al zachter is, blijft ongewijzigd."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Toetsgebeurtenissen bereiken Handy normaal.",
         "verdictNoEvents": "Geen gebeurtenissen vastgelegd — heb je tijdens de test toetsen ingedrukt?",
         "failed": "Diagnose mislukt: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Vertraging voor geluidsherstel",
+        "description": "Hoe lang het geluid gedempt of verlaagd blijft nadat de opname volledig is gestopt."
       }
     },
     "about": {

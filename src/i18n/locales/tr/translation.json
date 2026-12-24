@@ -463,6 +463,14 @@
       "volume": {
         "title": "Ses Seviyesi",
         "description": "Sesli geri bildirimlerin ses seviyesini ayarlayın"
+      },
+      "lowerVolume": {
+        "label": "Kayıt Sırasında Sesi Kıs",
+        "description": "Kayıt sırasında bilgisayarın sesini kısar, ardından eski düzeyine getirir. “Kayıt Sırasında Sessize Al” açıkken etkisi yoktur."
+      },
+      "loweredVolume": {
+        "title": "Kısılmış Ses Düzeyi",
+        "description": "Kayıt sırasında kullanılan ses düzeyi. Ses zaten daha kısıksa değiştirilmez."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Tuş olayları Handy'ye normal şekilde ulaşıyor.",
         "verdictNoEvents": "Hiç olay yakalanmadı — test sırasında herhangi bir tuşa bastınız mı?",
         "failed": "Tanılama başarısız: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Sesi Açma Gecikmesi",
+        "description": "Kayıt tamamen durduktan sonra sesin ne kadar süre kapalı veya kısık kalacağı."
       }
     },
     "about": {

@@ -463,6 +463,14 @@
       "volume": {
         "title": "Lautstärke",
         "description": "Lautstärke der Audio-Feedback-Töne anpassen"
+      },
+      "lowerVolume": {
+        "label": "Lautstärke bei Aufnahme verringern",
+        "description": "Verringert die Lautstärke deines Computers während der Aufnahme und stellt sie danach wieder her. Ohne Wirkung, solange „Während Aufnahme stummschalten“ aktiviert ist."
+      },
+      "loweredVolume": {
+        "title": "Verringerte Lautstärke",
+        "description": "Die Lautstärke während der Aufnahme. Ist sie bereits leiser, bleibt sie unverändert."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Tastenereignisse erreichen Handy normal.",
         "verdictNoEvents": "Keine Ereignisse erfasst — hast du während des Tests Tasten gedrückt?",
         "failed": "Diagnose fehlgeschlagen: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Verzögerung bis zum Wiederherstellen",
+        "description": "Wie lange der Ton stumm oder leiser bleibt, nachdem die Aufnahme vollständig beendet ist."
       }
     },
     "about": {

@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volume",
         "description": "Sesuaikan volume suara umpan balik audio"
+      },
+      "lowerVolume": {
+        "label": "Kecilkan Volume Saat Merekam",
+        "description": "Mengecilkan volume komputer saat merekam, lalu mengembalikannya. Tidak berpengaruh saat “Bisukan Saat Merekam” aktif."
+      },
+      "loweredVolume": {
+        "title": "Volume yang Dikecilkan",
+        "description": "Volume saat merekam. Volume yang sudah lebih kecil tidak diubah."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Peristiwa tombol mencapai Handy secara normal.",
         "verdictNoEvents": "Tidak ada peristiwa yang tertangkap — apakah Anda menekan tombol selama pengujian?",
         "failed": "Diagnostik gagal: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Jeda Sebelum Suara Kembali",
+        "description": "Berapa lama suara tetap dibisukan atau dikecilkan setelah perekaman benar-benar berhenti."
       }
     },
     "about": {

@@ -7,6 +7,8 @@ use crate::audio_toolkit::{
     CaptureSink, CaptureVad, SileroVad, SpeechScorer, VadPolicy, VoiceActivityDetector,
 };
 use crate::helpers::clamshell;
+use crate::managers::output_override::{OutputControl, OutputOverride, OverrideRequest};
+use crate::managers::output_volume;
 use crate::managers::transcription::StreamRouter;
 use crate::notices::NoticeCode;
 use crate::settings::{get_settings, write_settings, AppSettings, VadBackend};
@@ -323,14 +325,20 @@ fn get_mute() -> Option<bool> {
     None
 }
 
-/// Restores the system mute state after our forced mute, given the state
-/// captured just before we muted. We only ever need to unmute — and only when
-/// the system was NOT already muted beforehand. If the prior state was muted,
-/// we leave it muted (the user's own state). If it's unknown (`None`), we
-/// default to unmuting so audio is never left stranded muted by us.
-fn restore_mute(prev_muted: Option<bool>) {
-    if prev_muted != Some(true) {
-        set_mute(false);
+struct SystemOutput;
+
+impl OutputControl for SystemOutput {
+    fn muted(&self) -> Option<bool> {
+        get_mute()
+    }
+    fn set_muted(&self, muted: bool) {
+        set_mute(muted)
+    }
+    fn volume(&self) -> Option<Vec<f32>> {
+        output_volume::get()
+    }
+    fn set_volume(&self, levels: &[f32]) {
+        output_volume::set(levels)
     }
 }
 
@@ -349,16 +357,6 @@ pub enum RecordingState {
 pub enum MicrophoneMode {
     AlwaysOn,
     OnDemand,
-}
-
-/// Tracks our forced "mute while recording" so we can restore the user's audio
-/// exactly as it was. `did_mute` is true while our mute is active; `prev_muted`
-/// is the system mute state captured just before we muted, used to decide
-/// whether to unmute on stop (so a system that was already muted stays muted).
-#[derive(Debug, Default, Clone, Copy)]
-struct MuteState {
-    did_mute: bool,
-    prev_muted: Option<bool>,
 }
 
 /// The persisted microphone preference currently in effect. Clamshell and
@@ -593,7 +591,8 @@ pub struct AudioRecordingManager {
     on_audio: AudioFrameCallback,
     is_open: Arc<Mutex<bool>>,
     is_recording: Arc<Mutex<bool>>,
-    mute_state: Arc<Mutex<MuteState>>,
+    /// The mute or lowered volume we hold on the system output.
+    output: OutputOverride<SystemOutput>,
     close_generation: Arc<AtomicU64>,
     cancel_generation: Arc<AtomicU64>,
     /// Lock-free mirror of "is the state in {Recording, Stopping}",
@@ -650,7 +649,7 @@ impl AudioRecordingManager {
             on_audio,
             is_open: Arc::new(Mutex::new(false)),
             is_recording: Arc::new(Mutex::new(false)),
-            mute_state: Arc::new(Mutex::new(MuteState::default())),
+            output: OutputOverride::new(SystemOutput),
             close_generation: Arc::new(AtomicU64::new(0)),
             cancel_generation: Arc::new(AtomicU64::new(0)),
             recording_active: Arc::new(AtomicBool::new(false)),
@@ -859,44 +858,49 @@ impl AudioRecordingManager {
 
     /* ---------- microphone life-cycle -------------------------------------- */
 
-    /// Applies mute if mute_while_recording is enabled and stream is open.
-    /// Snapshots the system's prior mute state first so `remove_mute` can
-    /// restore it instead of unconditionally unmuting.
-    pub fn apply_mute(&self) {
+    /// Mutes or lowers the system output, as configured, for the recording
+    /// identified by `generation`. Mute wins if both are enabled.
+    pub fn apply_output_override(&self, generation: u64) {
         let settings = get_settings(&self.app_handle);
-        if !settings.mute_while_recording {
+        let request = if settings.mute_while_recording {
+            OverrideRequest::Mute
+        } else if settings.lower_volume_while_recording {
+            OverrideRequest::Lower {
+                level: f32::from(settings.lowered_volume_percent.min(100)) / 100.0,
+            }
+        } else {
             return;
-        }
-
-        // Lock order: is_open before mute_state (matches stop_microphone_stream).
-        let is_open = self.is_open.lock().unwrap();
-        let mut mute_guard = self.mute_state.lock().unwrap();
-        // Already muted this session — don't re-snapshot, or a duplicate/late
-        // apply would overwrite prev_muted with our own forced-muted state and
-        // strand audio muted on stop.
-        if mute_guard.did_mute {
-            return;
-        }
-        if *is_open {
-            mute_guard.prev_muted = get_mute();
-            set_mute(true);
-            mute_guard.did_mute = true;
-            debug!("Mute applied (prev_muted={:?})", mute_guard.prev_muted);
-        }
+        };
+        self.output
+            .apply(request, || self.is_recording_readiness_current(generation));
     }
 
-    /// Removes mute if it was applied, restoring the system's prior mute state
-    /// (a system already muted before recording stays muted).
-    pub fn remove_mute(&self) {
-        let mut mute_guard = self.mute_state.lock().unwrap();
-        if mute_guard.did_mute {
-            restore_mute(mute_guard.prev_muted);
-            mute_guard.did_mute = false;
-            debug!(
-                "Mute removed (restored prev_muted={:?})",
-                mute_guard.prev_muted
-            );
-        }
+    /// An override carried over from the previous recording (its unmute delay
+    /// hadn't elapsed) would silence this recording's start chime.
+    pub fn release_output_for_cue(&self, generation: u64) {
+        self.output
+            .restore_now_if(|| self.is_recording_readiness_current(generation));
+    }
+
+    pub fn is_output_overridden(&self) -> bool {
+        self.output.is_active()
+    }
+
+    /// Restores the output right away, e.g. when the app is quitting.
+    pub fn restore_output_now(&self) {
+        self.output.restore_now_if(|| true);
+    }
+
+    /// Restores the output after the configured unmute delay, then calls
+    /// `done`. Call only once capture has ended. `generation` keeps a recording
+    /// that started in the meantime from being affected.
+    fn restore_output_after_delay(&self, generation: u64, done: impl FnOnce() + Send + 'static) {
+        let delay = Duration::from_millis(get_settings(&self.app_handle).unmute_delay_ms);
+        self.output.restore_after(
+            delay,
+            || self.is_recording_readiness_current(generation),
+            done,
+        );
     }
 
     pub fn start_microphone_stream(&self) -> Result<(), anyhow::Error> {
@@ -925,13 +929,6 @@ impl AudioRecordingManager {
 
             // Torn down inline rather than via stop_microphone_stream(), which
             // takes the `is_open` lock we are already holding.
-            {
-                let mut mute_guard = self.mute_state.lock().unwrap();
-                if mute_guard.did_mute {
-                    restore_mute(mute_guard.prev_muted);
-                    mute_guard.did_mute = false;
-                }
-            }
             let failed = self.recorder.lock().unwrap().take();
             if let Some(microphone) = failed {
                 self.close_microphone(microphone);
@@ -944,17 +941,8 @@ impl AudioRecordingManager {
 
         let start_time = Instant::now();
 
-        // Don't mute immediately - caller will handle muting after audio feedback.
-        // The previous stream restored audio on close, so did_mute should already
-        // be false here; if it somehow isn't, restore rather than just clearing the
-        // flag, which would strand system audio muted.
-        {
-            let mut mute_guard = self.mute_state.lock().unwrap();
-            if mute_guard.did_mute {
-                restore_mute(mute_guard.prev_muted);
-                mute_guard.did_mute = false;
-            }
-        }
+        // Opening or closing the stream never touches the output override: the
+        // recording lifecycle applies it and restores it.
 
         // Get the selected device from settings, considering clamshell mode.
         // No pre-flight enumeration here: when nothing is configured the
@@ -1024,14 +1012,6 @@ impl AudioRecordingManager {
         let mut open_flag = self.is_open.lock().unwrap();
         if !*open_flag {
             return;
-        }
-
-        {
-            let mut mute_guard = self.mute_state.lock().unwrap();
-            if mute_guard.did_mute {
-                restore_mute(mute_guard.prev_muted);
-            }
-            mute_guard.did_mute = false;
         }
 
         let microphone = self.recorder.lock().unwrap().take();
@@ -1180,6 +1160,9 @@ impl AudioRecordingManager {
             match microphone.recorder.start(sink) {
                 Ok(()) => {
                     let generation = self.capture_generation.fetch_add(1, Ordering::AcqRel) + 1;
+                    // Only once capture has really started: a failed start
+                    // must leave the previous recording's restore scheduled.
+                    self.output.cancel_pending_restore();
                     *self.is_recording.lock().unwrap() = true;
                     self.set_state(
                         &mut state,
@@ -1322,8 +1305,9 @@ impl AudioRecordingManager {
 
     /// Invalidate pending first-sample UI and audio-feedback work immediately.
     /// Called at the beginning of stop, before the slower capture drain starts.
-    pub fn invalidate_recording_readiness(&self) {
-        self.capture_generation.fetch_add(1, Ordering::AcqRel);
+    /// Returns the new generation.
+    pub fn invalidate_recording_readiness(&self) -> u64 {
+        self.capture_generation.fetch_add(1, Ordering::AcqRel) + 1
     }
 
     pub fn is_recording_readiness_current(&self, generation: u64) -> bool {
@@ -1343,8 +1327,15 @@ impl AudioRecordingManager {
         self.cancel_generation.load(Ordering::Acquire) != generation
     }
 
-    pub fn stop_recording(&self, binding_id: &str, cancel_generation: u64) -> Option<Vec<f32>> {
-        self.invalidate_recording_readiness();
+    /// Stops the recording. The output is restored only after capture has
+    /// ended (and the unmute delay); `on_output_restored` runs right after.
+    pub fn stop_recording(
+        &self,
+        binding_id: &str,
+        cancel_generation: u64,
+        on_output_restored: impl FnOnce() + Send + 'static,
+    ) -> Option<Vec<f32>> {
+        let generation = self.invalidate_recording_readiness();
         let mut state = self.state.lock().unwrap();
 
         match *state {
@@ -1397,6 +1388,10 @@ impl AudioRecordingManager {
                     }
                 }
 
+                // Capture has ended, and the stream is closed unless it is
+                // kept open on purpose (always-on or lazy close).
+                self.restore_output_after_delay(generation, on_output_restored);
+
                 if self.was_cancelled_since(cancel_generation) {
                     debug!("Recording stop cancelled; discarding captured samples");
                     return None;
@@ -1427,7 +1422,7 @@ impl AudioRecordingManager {
 
     /// Cancel any ongoing recording without returning audio samples
     pub fn cancel_recording(&self) {
-        self.invalidate_recording_readiness();
+        let generation = self.invalidate_recording_readiness();
         self.cancel_generation.fetch_add(1, Ordering::AcqRel);
         let mut state = self.state.lock().unwrap();
 
@@ -1450,6 +1445,8 @@ impl AudioRecordingManager {
                         self.stop_microphone_stream();
                     }
                 }
+
+                self.restore_output_after_delay(generation, || {});
             }
             RecordingState::Stopping => {
                 debug!("Cancellation requested while recording is stopping");

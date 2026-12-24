@@ -463,6 +463,14 @@
       "volume": {
         "title": "볼륨",
         "description": "오디오 피드백 사운드의 볼륨 조절"
+      },
+      "lowerVolume": {
+        "label": "녹음 중 볼륨 낮추기",
+        "description": "녹음하는 동안 컴퓨터 볼륨을 낮췄다가 다시 되돌립니다. “녹음 중 음소거”이(가) 켜져 있으면 적용되지 않습니다."
+      },
+      "loweredVolume": {
+        "title": "낮춘 볼륨",
+        "description": "녹음 중에 사용할 볼륨입니다. 이미 더 작으면 바꾸지 않습니다."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "키 이벤트가 Handy에 정상적으로 도달하고 있습니다.",
         "verdictNoEvents": "이벤트가 감지되지 않았습니다. 테스트 중에 키를 누르셨나요?",
         "failed": "진단 실패: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "음소거 해제 지연",
+        "description": "녹음이 완전히 멈춘 뒤 음소거 또는 낮춘 볼륨을 유지하는 시간입니다."
       }
     },
     "about": {

@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volume",
         "description": "Adjust the volume of audio feedback sounds"
+      },
+      "lowerVolume": {
+        "label": "Lower Volume While Recording",
+        "description": "Turns your computer's volume down while recording, then puts it back. Has no effect while Mute While Recording is on."
+      },
+      "loweredVolume": {
+        "title": "Lowered Volume",
+        "description": "The volume used while recording. A volume that is already quieter is left unchanged."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Key events are reaching Handy normally.",
         "verdictNoEvents": "No events captured — did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Unmute Delay",
+        "description": "How long the sound stays muted or lowered after recording has fully stopped."
       }
     },
     "about": {

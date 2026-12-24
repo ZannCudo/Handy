@@ -463,6 +463,14 @@
       "volume": {
         "title": "音量",
         "description": "调整音频反馈的音量"
+      },
+      "lowerVolume": {
+        "label": "录音时降低音量",
+        "description": "录音时调低电脑音量，结束后恢复。开启“录制时静音”时此项无效。"
+      },
+      "loweredVolume": {
+        "title": "降低后的音量",
+        "description": "录音时使用的音量。如果当前音量更低，则保持不变。"
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "按键事件正常到达 Handy。",
         "verdictNoEvents": "未捕获到任何事件——测试期间您按过键吗？",
         "failed": "诊断失败：{{error}}"
+      },
+      "unmuteDelay": {
+        "title": "取消静音延迟",
+        "description": "录音完全停止后，声音继续保持静音或降低的时间。"
       }
     },
     "about": {

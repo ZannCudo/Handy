@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volum",
         "description": "Ajusta el volum dels avisos sonors"
+      },
+      "lowerVolume": {
+        "label": "Abaixa el volum mentre s'enregistra",
+        "description": "Abaixa el volum de l'ordinador mentre s'enregistra i després el restaura. No té cap efecte mentre «Silencia durant l'enregistrament» està activat."
+      },
+      "loweredVolume": {
+        "title": "Volum reduït",
+        "description": "El volum que s'utilitza mentre s'enregistra. Si ja és més baix, no es canvia."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Els esdeveniments de tecla arriben al Handy amb normalitat.",
         "verdictNoEvents": "No s'ha capturat cap esdeveniment. Heu premut alguna tecla durant la prova?",
         "failed": "El diagnòstic ha fallat: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Retard per reactivar el so",
+        "description": "Quant de temps el so continua silenciat o abaixat després que l'enregistrament s'hagi aturat del tot."
       }
     },
     "about": {

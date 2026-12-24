@@ -168,6 +168,10 @@ const settingUpdaters: {
     commands.setPostProcessSelectedPrompt(value as string),
   mute_while_recording: (value) =>
     commands.changeMuteWhileRecordingSetting(value as boolean),
+  lower_volume_while_recording: (value) =>
+    commands.changeLowerVolumeWhileRecordingSetting(value as boolean),
+  lowered_volume_percent: (value) =>
+    commands.changeLoweredVolumePercentSetting(value as number),
   append_trailing_space: (value) =>
     commands.changeAppendTrailingSpaceSetting(value as boolean),
   log_level: (value) => commands.setLogLevel(value as any),
@@ -213,6 +217,8 @@ const settingUpdaters: {
     commands.changeTranscribeGpuDevice(value as string | null),
   extra_recording_buffer_ms: (value) =>
     commands.changeExtraRecordingBufferSetting(value as number),
+  unmute_delay_ms: (value) =>
+    commands.changeUnmuteDelaySetting(value as number),
   language_detection: (value) =>
     commands.changeLanguageDetectionSetting(value as LanguageDetectionMode),
   language_detection_window_secs: (value) =>

@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volume",
         "description": "Regola il volume del feedback audio"
+      },
+      "lowerVolume": {
+        "label": "Abbassa il volume durante la registrazione",
+        "description": "Abbassa il volume del computer durante la registrazione, poi lo ripristina. Non ha effetto quando «Silenzia durante la registrazione» è attivo."
+      },
+      "loweredVolume": {
+        "title": "Volume ridotto",
+        "description": "Il volume usato durante la registrazione. Se è già più basso, non viene modificato."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Gli eventi dei tasti arrivano a Handy normalmente.",
         "verdictNoEvents": "Nessun evento rilevato: hai premuto qualche tasto durante il test?",
         "failed": "Diagnostica non riuscita: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Ritardo di riattivazione audio",
+        "description": "Per quanto tempo l'audio resta disattivato o abbassato dopo che la registrazione si è fermata del tutto."
       }
     },
     "about": {

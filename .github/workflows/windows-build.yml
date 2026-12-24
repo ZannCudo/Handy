@@ -1,0 +1,16 @@
+name: "Windows build (unsigned)"
+
+# Run by hand from the Actions tab. Needs no signing keys.
+on: workflow_dispatch
+
+jobs:
+  windows:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: windows-latest
+      target: x86_64-pc-windows-msvc
+      build-args: "--config src-tauri/tauri.unsigned.conf.json"
+      sign-binaries: false
+      upload-artifacts: true

@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volym",
         "description": "Justera volymen för ljudåterkopplingsljud"
+      },
+      "lowerVolume": {
+        "label": "Sänk volymen vid inspelning",
+        "description": "Sänker datorns volym under inspelningen och återställer den sedan. Har ingen effekt när ”Ljudlös under inspelning” är på."
+      },
+      "loweredVolume": {
+        "title": "Sänkt volym",
+        "description": "Volymen under inspelning. En lägre volym ändras inte."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Tangenthändelser når Handy som vanligt.",
         "verdictNoEvents": "Inga händelser fångades — tryckte du på några tangenter under testet?",
         "failed": "Diagnostiken misslyckades: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Fördröjning innan ljudet återställs",
+        "description": "Hur länge ljudet förblir avstängt eller sänkt efter att inspelningen har stoppats helt."
       }
     },
     "about": {

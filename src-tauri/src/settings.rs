@@ -499,6 +499,12 @@ pub struct AppSettings {
     pub post_process_selected_prompt_id: Option<String>,
     #[serde(default)]
     pub mute_while_recording: bool,
+    /// Like `mute_while_recording`, but turns the system output down instead.
+    /// Has no effect while muting is enabled.
+    #[serde(default)]
+    pub lower_volume_while_recording: bool,
+    #[serde(default = "default_lowered_volume_percent")]
+    pub lowered_volume_percent: u8,
     #[serde(default)]
     pub append_trailing_space: bool,
     #[serde(default = "default_app_language")]
@@ -551,6 +557,9 @@ pub struct AppSettings {
     pub transcribe_gpu_device: Option<String>,
     #[serde(default)]
     pub extra_recording_buffer_ms: u64,
+    /// How long the output stays muted or lowered after recording has ended.
+    #[serde(default)]
+    pub unmute_delay_ms: u64,
     #[serde(default = "default_vad_enabled")]
     pub vad_enabled: bool,
     /// Experimental detector implementation. Silero remains the stable default.
@@ -718,6 +727,10 @@ fn default_app_language() -> String {
     tauri_plugin_os::locale()
         .map(|l| l.replace('_', "-"))
         .unwrap_or_else(|| "en".to_string())
+}
+
+fn default_lowered_volume_percent() -> u8 {
+    20
 }
 
 fn default_show_tray_icon() -> bool {
@@ -1051,6 +1064,8 @@ pub fn get_default_settings() -> AppSettings {
         post_process_prompts: default_post_process_prompts(),
         post_process_selected_prompt_id: None,
         mute_while_recording: false,
+        lower_volume_while_recording: false,
+        lowered_volume_percent: default_lowered_volume_percent(),
         append_trailing_space: false,
         app_language: default_app_language(),
         theme: default_theme(),
@@ -1070,6 +1085,7 @@ pub fn get_default_settings() -> AppSettings {
         transcribe_accelerator: TranscribeAcceleratorSetting::default(),
         transcribe_gpu_device: default_transcribe_gpu_device(),
         extra_recording_buffer_ms: 0,
+        unmute_delay_ms: 0,
         vad_enabled: default_vad_enabled(),
         vad_backend: VadBackend::default(),
         long_form_chunking: default_long_form_chunking(),

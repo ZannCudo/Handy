@@ -463,6 +463,14 @@
       "volume": {
         "title": "Hlasitost",
         "description": "Upravte hlasitost zvukové odezvy"
+      },
+      "lowerVolume": {
+        "label": "Ztlumit hlasitost při nahrávání",
+        "description": "Během nahrávání sníží hlasitost počítače a poté ji obnoví. Nemá žádný účinek, když je zapnuto „Ztlumit při nahrávání“."
+      },
+      "loweredVolume": {
+        "title": "Snížená hlasitost",
+        "description": "Hlasitost během nahrávání. Pokud je už nižší, nezmění se."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Události kláves dorazí do Handy normálně.",
         "verdictNoEvents": "Nebyly zachyceny žádné události — stiskli jste během testu nějaké klávesy?",
         "failed": "Diagnostika selhala: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Zpoždění obnovení zvuku",
+        "description": "Jak dlouho zůstane zvuk vypnutý nebo ztlumený po úplném zastavení nahrávání."
       }
     },
     "about": {

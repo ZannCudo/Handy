@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volumen",
         "description": "Ajusta el volumen de los sonidos de retroalimentación de audio"
+      },
+      "lowerVolume": {
+        "label": "Bajar el volumen al grabar",
+        "description": "Baja el volumen del equipo mientras grabas y después lo restaura. No tiene efecto mientras «Silenciar durante la grabación» esté activado."
+      },
+      "loweredVolume": {
+        "title": "Volumen reducido",
+        "description": "El volumen usado durante la grabación. Si ya es más bajo, no se cambia."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Los eventos de teclado llegan a Handy con normalidad.",
         "verdictNoEvents": "No se capturó ningún evento: ¿pulsaste alguna tecla durante la prueba?",
         "failed": "El diagnóstico falló: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Retardo para reactivar el sonido",
+        "description": "Cuánto tiempo sigue silenciado o bajo el sonido después de que la grabación se haya detenido por completo."
       }
     },
     "about": {

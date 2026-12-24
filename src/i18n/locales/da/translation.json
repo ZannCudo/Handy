@@ -463,6 +463,14 @@
       "volume": {
         "title": "Lydstyrke",
         "description": "Juster lydstyrken for lydfeedback"
+      },
+      "lowerVolume": {
+        "label": "Sænk lydstyrken under optagelse",
+        "description": "Skruer ned for computerens lydstyrke under optagelse og gendanner den bagefter. Har ingen effekt, når »Mute under optagelse« er slået til."
+      },
+      "loweredVolume": {
+        "title": "Sænket lydstyrke",
+        "description": "Lydstyrken under optagelse. En lavere lydstyrke ændres ikke."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Tastehændelser når frem til Handy som normalt.",
         "verdictNoEvents": "Ingen hændelser registreret — trykkede du på nogen taster under testen?",
         "failed": "Diagnostik mislykkedes: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Forsinkelse før lyden gendannes",
+        "description": "Hvor længe lyden forbliver slået fra eller sænket, efter at optagelsen er helt stoppet."
       }
     },
     "about": {

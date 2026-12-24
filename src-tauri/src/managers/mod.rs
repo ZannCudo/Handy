@@ -3,5 +3,7 @@ pub mod gguf_meta;
 pub mod history;
 pub mod model;
 pub mod model_capabilities;
+pub mod output_override;
+pub mod output_volume;
 pub mod transcription;
 pub mod transcription_jobs;

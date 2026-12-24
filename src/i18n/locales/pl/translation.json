@@ -463,6 +463,14 @@
       "volume": {
         "title": "Głośność",
         "description": "Dostosuj głośność dźwięków informacyjnych"
+      },
+      "lowerVolume": {
+        "label": "Przycisz podczas nagrywania",
+        "description": "Ścisza komputer na czas nagrywania, a potem przywraca głośność. Nie działa, gdy włączona jest opcja „Wycisz podczas nagrywania”."
+      },
+      "loweredVolume": {
+        "title": "Obniżona głośność",
+        "description": "Głośność podczas nagrywania. Jeśli jest już niższa, nie zostanie zmieniona."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Zdarzenia klawiszy docierają do Handy normalnie.",
         "verdictNoEvents": "Nie przechwycono żadnych zdarzeń — czy w trakcie testu naciśnięto jakieś klawisze?",
         "failed": "Diagnostyka nie powiodła się: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Opóźnienie przywrócenia dźwięku",
+        "description": "Jak długo dźwięk pozostaje wyciszony lub przyciszony po całkowitym zatrzymaniu nagrywania."
       }
     },
     "about": {

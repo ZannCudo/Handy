@@ -463,6 +463,14 @@
       "volume": {
         "title": "Âm lượng",
         "description": "Điều chỉnh âm lượng của âm thanh phản hồi"
+      },
+      "lowerVolume": {
+        "label": "Giảm âm lượng khi ghi âm",
+        "description": "Giảm âm lượng máy tính khi ghi âm, sau đó khôi phục lại. Không có tác dụng khi “Tắt tiếng khi ghi âm” đang bật."
+      },
+      "loweredVolume": {
+        "title": "Âm lượng sau khi giảm",
+        "description": "Âm lượng dùng khi ghi âm. Nếu đã nhỏ hơn thì không thay đổi."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Các sự kiện phím đang đến Handy bình thường.",
         "verdictNoEvents": "Không ghi nhận sự kiện nào — bạn có bấm phím nào trong lúc kiểm tra không?",
         "failed": "Chẩn đoán thất bại: {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Độ trễ bật lại âm thanh",
+        "description": "Thời gian âm thanh vẫn bị tắt hoặc giảm sau khi ghi âm đã dừng hẳn."
       }
     },
     "about": {

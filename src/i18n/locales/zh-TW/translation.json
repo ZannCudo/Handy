@@ -463,6 +463,14 @@
       "volume": {
         "title": "音量",
         "description": "調整聲音回饋的音量"
+      },
+      "lowerVolume": {
+        "label": "錄音時降低音量",
+        "description": "錄音時調低電腦音量，結束後恢復。開啟「錄製時靜音」時此設定無效。"
+      },
+      "loweredVolume": {
+        "title": "降低後的音量",
+        "description": "錄音時使用的音量。如果目前音量更低，則維持不變。"
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "按鍵事件正常送達 Handy。",
         "verdictNoEvents": "未擷取到任何事件——測試期間您有按鍵嗎？",
         "failed": "診斷失敗：{{error}}"
+      },
+      "unmuteDelay": {
+        "title": "取消靜音延遲",
+        "description": "錄音完全停止後，聲音維持靜音或降低的時間。"
       }
     },
     "about": {

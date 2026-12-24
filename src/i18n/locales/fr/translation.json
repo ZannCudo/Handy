@@ -463,6 +463,14 @@
       "volume": {
         "title": "Volume",
         "description": "Ajuster le volume du signal sonore"
+      },
+      "lowerVolume": {
+        "label": "Baisser le volume pendant l'enregistrement",
+        "description": "Baisse le volume de l'ordinateur pendant l'enregistrement, puis le rétablit. Sans effet tant que « Muet pendant l'enregistrement » est activé."
+      },
+      "loweredVolume": {
+        "title": "Volume réduit",
+        "description": "Le volume utilisé pendant l'enregistrement. S'il est déjà plus bas, il reste inchangé."
       }
     },
     "advanced": {
@@ -866,6 +874,10 @@
         "verdictOk": "Les événements clavier atteignent Handy normalement.",
         "verdictNoEvents": "Aucun événement capturé : avez-vous appuyé sur des touches pendant le test ?",
         "failed": "Échec du diagnostic : {{error}}"
+      },
+      "unmuteDelay": {
+        "title": "Délai avant le retour du son",
+        "description": "Durée pendant laquelle le son reste coupé ou baissé après l'arrêt complet de l'enregistrement."
       }
     },
     "about": {
