@@ -1,0 +1,331 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.captions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.captions[data-square="true"] {
+  border-radius: 0;
+}
+
+/* ── the text ─────────────────────────────────────────── */
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  /* The browser's own anchoring moves the view when text rewraps, which
+     would read as the user scrolling back. */
+  overflow-anchor: none;
+  padding: 6px 14px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent;
+}
+
+/* Captions sit at the bottom and push older ones up and out of view. */
+.flow {
+  margin-top: auto;
+  font-size: var(--size);
+  line-height: 1.38;
+  text-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.editor {
+  outline: none;
+  white-space: pre-wrap;
+  cursor: text;
+  caret-color: var(--text);
+}
+
+/* The newest line reads strongest; reading back restores the rest. */
+.editor > div {
+  opacity: 0.74;
+  transition: opacity 160ms;
+}
+.editor > div:last-child,
+.editor:hover > div,
+.editor:focus > div {
+  opacity: 1;
+}
+
+.editor > div[data-pending="true"] {
+  font-style: italic;
+}
+
+.editor ::selection,
+.partial ::selection {
+  background: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+.partial {
+  user-select: text;
+  white-space: pre-wrap;
+}
+.partial .tentative {
+  opacity: 0.58;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13px;
+  text-shadow: var(--shadow);
+  pointer-events: none;
+}
+.message small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+/* ── controls ─────────────────────────────────────────── */
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  background: var(--solid-bg);
+  font:
+    12px system-ui,
+    sans-serif;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.captions:hover .bar,
+.captions:focus-within .bar:focus-within,
+.bar[data-pinned="true"] {
+  opacity: 1;
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+.status span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+}
+.dot[data-on="true"] {
+  background: #f06ba6;
+}
+
+.bar button,
+.panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.bar button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.bar button:hover,
+.bar button[aria-expanded="true"],
+.panel button:hover {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.captions button:focus-visible,
+.captions input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+.captions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Sound is arriving, visible even with the controls hidden. */
+.meter {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 2px;
+  max-width: 60%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: #f06ba6;
+  transition: width 100ms linear;
+  pointer-events: none;
+}
+
+.panel {
+  position: absolute;
+  top: 32px;
+  right: 4px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 220px;
+  max-width: calc(100% - 8px);
+  max-height: calc(100% - 36px);
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  background: var(--solid-bg);
+  font:
+    12px system-ui,
+    sans-serif;
+}
+.panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panel input[type="range"] {
+  width: 110px;
+  accent-color: #f06ba6;
+}
+.swatches {
+  display: flex;
+  gap: 6px;
+}
+.panel .swatches button {
+  width: 30px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+  font-weight: 600;
+}
+.panel .swatches button[aria-pressed="true"] {
+  outline: 2px solid #f06ba6;
+}
+
+.latest {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--solid-bg);
+  font:
+    600 11px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+/* ── resize handles ───────────────────────────────────── */
+
+.grip {
+  position: absolute;
+  z-index: 5;
+}
+.grip-n,
+.grip-s {
+  left: 10px;
+  right: 10px;
+  height: 4px;
+  cursor: ns-resize;
+}
+.grip-e,
+.grip-w {
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  cursor: ew-resize;
+}
+.grip-n {
+  top: 0;
+}
+.grip-s {
+  bottom: 0;
+}
+.grip-e {
+  right: 0;
+}
+.grip-w {
+  left: 0;
+}
+.grip-ne,
+.grip-nw,
+.grip-se,
+.grip-sw {
+  width: 10px;
+  height: 10px;
+}
+.grip-ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.grip-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.grip-se {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+.grip-sw {
+  left: 0;
+  bottom: 0;
+  cursor: nesw-resize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .captions * {
+    transition: none !important;
+  }
+}

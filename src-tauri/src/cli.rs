@@ -22,6 +22,11 @@ pub struct CliArgs {
     #[arg(long)]
     pub toggle_post_process: bool,
 
+    /// Start or stop Live Dictation (sent to the running instance, or starts
+    /// it once Handy has launched)
+    #[arg(long)]
+    pub toggle_live_dictation: bool,
+
     /// Cancel the current operation (sent to the running instance; does
     /// nothing if Handy isn't running yet)
     #[arg(long)]

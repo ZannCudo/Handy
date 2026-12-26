@@ -8,8 +8,10 @@ import {
   Info,
   Sparkles,
   Cpu,
+  Captions,
 } from "lucide-react";
 import { TranscribeSettings } from "./settings/transcribe/TranscribeSettings";
+import { LiveDictationSettings } from "./settings/live-dictation/LiveDictationSettings";
 import HandyTextLogo from "./icons/HandyTextLogo";
 import HandyHand from "./icons/HandyHand";
 import { useSettings } from "../hooks/useSettings";
@@ -51,6 +53,12 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.transcribe",
     icon: FileAudio,
     component: TranscribeSettings,
+    enabled: () => true,
+  },
+  liveDictation: {
+    labelKey: "sidebar.liveDictation",
+    icon: Captions,
+    component: LiveDictationSettings,
     enabled: () => true,
   },
   history: {

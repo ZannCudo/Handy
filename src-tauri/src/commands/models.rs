@@ -1,3 +1,4 @@
+use crate::live_dictation::LiveDictationManager;
 use crate::managers::model::{ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID};
 use crate::managers::transcription::{ModelStateEvent, TranscriptionManager};
 use crate::notices::{self, NoticeSource};
@@ -118,6 +119,13 @@ pub async fn delete_model(
     transcription_manager: State<'_, Arc<TranscriptionManager>>,
     model_id: String,
 ) -> Result<(), String> {
+    // Live Dictation holds its model in its own worker.
+    let live = Arc::clone(&app_handle.state::<Arc<LiveDictationManager>>());
+    let id = model_id.clone();
+    tauri::async_runtime::spawn_blocking(move || live.release_model(&id))
+        .await
+        .map_err(|e| format!("Failed to stop Live Dictation: {}", e))?;
+
     // If deleting the active model, unload it and clear the setting
     let settings = get_settings(&app_handle);
     if settings.selected_model == model_id {

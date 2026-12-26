@@ -70,6 +70,7 @@ struct MenuInputs {
     downloaded_models: Vec<(String, String)>,
     locale: String,
     update_checks_enabled: bool,
+    live_dictation_running: bool,
     /// The language submenu, when the selected model has languages to pick.
     language: Option<LanguageMenu>,
 }
@@ -393,6 +394,9 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
             downloaded_models,
             locale: settings.app_language,
             update_checks_enabled: settings.update_checks_enabled,
+            live_dictation_running: app
+                .try_state::<Arc<crate::live_dictation::LiveDictationManager>>()
+                .is_some_and(|live| live.is_running()),
             language,
         },
     }
@@ -690,6 +694,24 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         None::<&str>,
     )?;
     let quit_i = MenuItem::with_id(app, "quit", &strings.quit, true, quit_accelerator)?;
+    let live_toggle_i = MenuItem::with_id(
+        app,
+        "live_dictation_toggle",
+        if inputs.live_dictation_running {
+            &strings.stop_live_dictation
+        } else {
+            &strings.start_live_dictation
+        },
+        true,
+        None::<&str>,
+    )?;
+    let live_captions_i = MenuItem::with_id(
+        app,
+        "live_captions_show",
+        &strings.show_live_captions,
+        true,
+        None::<&str>,
+    )?;
     let separator = || PredefinedMenuItem::separator(app);
 
     let menu = if inputs.busy {
@@ -702,6 +724,9 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &cancel_i,
                 &separator()?,
                 &copy_last_transcript_i,
+                &separator()?,
+                &live_toggle_i,
+                &live_captions_i,
                 &separator()?,
                 &settings_i,
                 &check_updates_i,
@@ -744,6 +769,9 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &separator()?,
                 &model_submenu,
                 &unload_model_i,
+                &separator()?,
+                &live_toggle_i,
+                &live_captions_i,
                 &separator()?,
                 &settings_i,
                 &check_updates_i,
@@ -1058,6 +1086,7 @@ mod tests {
             downloaded_models: vec![("small".to_string(), "Small".to_string())],
             locale: "en".to_string(),
             update_checks_enabled: true,
+            live_dictation_running: false,
             language: None,
         }
     }

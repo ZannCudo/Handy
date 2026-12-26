@@ -1076,6 +1076,72 @@ async updateRecordingRetentionPeriod(period: string) : Promise<Result<null, stri
     else return { status: "error", error: e  as any };
 }
 },
+async getLiveDictationSnapshot() : Promise<LiveDictationSnapshot> {
+    return await TAURI_INVOKE("get_live_dictation_snapshot");
+},
+/**
+ * What Start would do with the current settings.
+ */
+async previewLiveDictation() : Promise<LiveDictationPreview> {
+    return await TAURI_INVOKE("preview_live_dictation");
+},
+async listLiveDictationSources() : Promise<Result<AudioSource[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_live_dictation_sources") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async startLiveDictation() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("start_live_dictation") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async stopLiveDictation() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("stop_live_dictation") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Restarts a running session so it picks up a setting it shares with
+ * dictation, such as Hardware Acceleration.
+ */
+async restartLiveDictation() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("restart_live_dictation") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async clearLiveDictation() : Promise<void> {
+    await TAURI_INVOKE("clear_live_dictation");
+},
+async changeLiveDictationSettings(settings: LiveDictationSettings) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_live_dictation_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async showLiveCaptions() : Promise<void> {
+    await TAURI_INVOKE("show_live_captions");
+},
+async hideLiveCaptions() : Promise<void> {
+    await TAURI_INVOKE("hide_live_captions");
+},
+/**
+ * Stub implementation for non-macOS platforms
+ * Always returns false since laptop detection is macOS-specific
+ */
 /**
  * Checks if the Mac is a laptop by detecting battery presence
  * 
@@ -1113,6 +1179,11 @@ async dismissOverlayNotice() : Promise<void> {
 
 export const events = __makeEvents__<{
 historyUpdatePayload: HistoryUpdatePayload,
+liveDictationCleared: LiveDictationCleared,
+liveDictationLevel: LiveDictationLevel,
+liveDictationLine: LiveDictationLine,
+liveDictationPartial: LiveDictationPartial,
+liveDictationStatus: LiveDictationStatus,
 noticesChanged: NoticesChanged,
 recordingStateEvent: RecordingStateEvent,
 streamPhaseEvent: StreamPhaseEvent,
@@ -1121,6 +1192,11 @@ transcriptionCompleteEvent: TranscriptionCompleteEvent,
 transcriptionJob: TranscriptionJob
 }>({
 historyUpdatePayload: "history-update-payload",
+liveDictationCleared: "live-dictation-cleared",
+liveDictationLevel: "live-dictation-level",
+liveDictationLine: "live-dictation-line",
+liveDictationPartial: "live-dictation-partial",
+liveDictationStatus: "live-dictation-status",
 noticesChanged: "notices-changed",
 recordingStateEvent: "recording-state-event",
 streamPhaseEvent: "stream-phase-event",
@@ -1233,8 +1309,14 @@ language_detection_window_secs?: number;
  * not gated on this — that follows model capability. Migrated from the old
  * `overlay_position` (position `none` → style `None`).
  */
-overlay_style?: OverlayStyle }
+overlay_style?: OverlayStyle; live_dictation?: LiveDictationSettings }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
+export type AudioSource = { 
+/**
+ * Saved as `LiveDictationSettings::source_id`.
+ */
+id: string; name: string; kind: AudioSourceKind; is_default: boolean }
+export type AudioSourceKind = "output" | "input"
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
 /**
@@ -1251,6 +1333,20 @@ export type AutoUnavailableReason =
 { kind: "no_match" }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+export type CaptionFont = "sans" | "serif" | "mono"
+export type CaptionLine = { id: number; 
+/**
+ * Unix time in milliseconds.
+ */
+time_ms: number; text: string; translation: string | null; 
+/**
+ * A translation is on its way.
+ */
+pending: boolean }
+/**
+ * Palette of the live captions window.
+ */
+export type CaptionTheme = "glass" | "midnight" | "paper" | "contrast" | "custom"
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -1364,6 +1460,89 @@ export type LanguageStatus =
  * Auto can't work here; `language` is used instead.
  */
 { kind: "auto_unavailable"; language: string; reason: AutoUnavailableReason }
+export type LiveDictationCleared = Record<string, never>
+export type LiveDictationError = { code: LiveDictationErrorCode; 
+/**
+ * The raw error, when there is one.
+ */
+detail: string | null }
+export type LiveDictationErrorCode = "no_live_model" | "model_unsuitable" | "no_translator" | "pick_spoken_language" | "model_load_failed" | "capture_failed" | "engine_failed"
+/**
+ * How loud the captured audio is, 0 to 1.
+ */
+export type LiveDictationLevel = { level: number }
+/**
+ * A new line, or a new version of one.
+ */
+export type LiveDictationLine = { line: CaptionLine }
+/**
+ * The sentence still being heard. `committed` won't change; `tentative` may.
+ */
+export type LiveDictationPartial = { committed: string; tentative: string }
+/**
+ * What starting with the current settings would do.
+ */
+export type LiveDictationPreview = { model_name: string | null; phrase_mode: boolean; 
+/**
+ * The speech model translates, on this computer.
+ */
+model_translates: boolean; 
+/**
+ * The AI provider that translates, if one is used.
+ */
+provider: string | null; problem: LiveDictationErrorCode | null }
+/**
+ * Live Dictation: captions of an audio device, separate from the microphone
+ * dictation settings so neither changes the other.
+ */
+export type LiveDictationSettings = { 
+/**
+ * `None`: whatever the system plays through by default.
+ */
+source_id: string | null; 
+/**
+ * `None`: pick a suitable downloaded model.
+ */
+model_id: string | null; 
+/**
+ * Spoken language of the audio: `auto` or a language code.
+ */
+language: string; 
+/**
+ * `None`: show what was said, untranslated.
+ */
+output_language: string | null; theme: CaptionTheme; custom_background: string; custom_text: string; 
+/**
+ * Background opacity of the captions window, in percent.
+ */
+opacity: number; 
+/**
+ * Blur what is behind the window (macOS and Windows).
+ */
+blur: boolean; always_on_top: boolean; font: CaptionFont; 
+/**
+ * Caption text size in CSS pixels.
+ */
+font_size: number; show_original: boolean; show_timestamps: boolean }
+export type LiveDictationSnapshot = { settings: LiveDictationSettings; status: LiveDictationStatus; lines: CaptionLine[]; partial: LiveDictationPartial }
+export type LiveDictationState = "stopped" | 
+/**
+ * Loading the model and opening the device.
+ */
+"starting" | "listening" | "stopping"
+export type LiveDictationStatus = { state: LiveDictationState; source_name: string | null; model_name: string | null; 
+/**
+ * Captions appear phrase by phrase, not word by word.
+ */
+phrase_mode: boolean; 
+/**
+ * The model can't keep up with the audio.
+ */
+behind: boolean; 
+/**
+ * Why the last session ended, or couldn't start.
+ */
+error: LiveDictationError | null }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
@@ -1400,7 +1579,7 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed" | "LiveDictationFailed" | "LiveTranslationFailed"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Handy can't do its job.
@@ -1415,7 +1594,7 @@ export type NoticeLevel =
  * overlay: a file job finishes while the user is doing something else, and
  * `Model` is a switch the user made in Settings or the tray.
  */
-export type NoticeSource = "dictation" | "file" | "model"
+export type NoticeSource = "dictation" | "file" | "model" | "live"
 export type NoticesChanged = { 
 /**
  * Every active notice, newest first.

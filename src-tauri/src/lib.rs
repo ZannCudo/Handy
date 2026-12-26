@@ -14,6 +14,7 @@ mod helpers;
 mod input;
 mod language_detection;
 mod languages;
+mod live_dictation;
 mod llm_client;
 mod managers;
 mod memory;
@@ -46,6 +47,7 @@ pub use utils::env_flag_enabled;
 pub use utils::{disable_gamescope_wsi_layer, gamescope_wsi_disabled_by_handy};
 
 use env_filter::Builder as EnvFilterBuilder;
+use live_dictation::LiveDictationManager;
 use managers::audio::AudioRecordingManager;
 use managers::history::HistoryManager;
 use managers::model::ModelManager;
@@ -107,6 +109,20 @@ fn build_console_filter() -> env_filter::Filter {
     }
 
     builder.build()
+}
+
+/// Starts Live Dictation with its captions window, or stops it.
+fn toggle_live_dictation(app: &AppHandle) {
+    let Some(manager) = app.try_state::<Arc<LiveDictationManager>>() else {
+        return;
+    };
+    if manager.is_running() {
+        manager.stop();
+    } else {
+        // The window shows progress, and why a start failed.
+        live_dictation::window::show(app);
+        manager.start();
+    }
 }
 
 fn show_main_window(app: &AppHandle) {
@@ -221,6 +237,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(history_manager.clone());
     app_handle.manage(tray::TrayState::new());
     app_handle.manage(TranscriptionJobManager::new(app_handle));
+    app_handle.manage(LiveDictationManager::new(app_handle));
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -304,6 +321,10 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     show_main_window(app);
                     let _ = app.emit("check-for-updates", ());
                 }
+            }
+            "live_dictation_toggle" => toggle_live_dictation(app),
+            "live_captions_show" => {
+                live_dictation::window::show(app);
             }
             "copy_last_transcript" => {
                 tray::copy_last_transcript(app);
@@ -825,6 +846,16 @@ pub fn run(cli_args: CliArgs) {
             commands::history::transcribe_file,
             commands::history::update_history_limit,
             commands::history::update_recording_retention_period,
+            commands::live_dictation::get_live_dictation_snapshot,
+            commands::live_dictation::preview_live_dictation,
+            commands::live_dictation::list_live_dictation_sources,
+            commands::live_dictation::start_live_dictation,
+            commands::live_dictation::stop_live_dictation,
+            commands::live_dictation::restart_live_dictation,
+            commands::live_dictation::clear_live_dictation,
+            commands::live_dictation::change_live_dictation_settings,
+            commands::live_dictation::show_live_captions,
+            commands::live_dictation::hide_live_captions,
             helpers::clamshell::is_laptop,
             notices::get_active_notices,
             notices::dismiss_notice,
@@ -835,6 +866,11 @@ pub fn run(cli_args: CliArgs) {
             managers::transcription_jobs::TranscriptionJob,
             managers::transcription::StreamTextEvent,
             managers::transcription::StreamPhaseEvent,
+            live_dictation::LiveDictationStatus,
+            live_dictation::LiveDictationLine,
+            live_dictation::LiveDictationPartial,
+            live_dictation::LiveDictationLevel,
+            live_dictation::LiveDictationCleared,
             transcription_coordinator::RecordingStateEvent,
             actions::TranscriptionCompleteEvent,
             notices::NoticesChanged,
@@ -923,6 +959,8 @@ pub fn run(cli_args: CliArgs) {
                 signal_handle::send_transcription_input(app, "transcribe", "CLI");
             } else if args.iter().any(|a| a == "--toggle-post-process") {
                 signal_handle::send_transcription_input(app, "transcribe_with_post_process", "CLI");
+            } else if args.iter().any(|a| a == "--toggle-live-dictation") {
+                toggle_live_dictation(app);
             } else if args.iter().any(|a| a == "--cancel") {
                 crate::utils::cancel_current_operation(app);
             } else {
@@ -1148,6 +1186,9 @@ pub fn run(cli_args: CliArgs) {
 
             // Handy wasn't running, so no single-instance callback handles this flag; do it here (#2554).
             // Must stay at the end of setup(): recording starts immediately and needs the managers, tray and overlay.
+            if cli_args.toggle_live_dictation {
+                toggle_live_dictation(&app_handle);
+            }
             if cli_args.toggle_transcription {
                 signal_handle::send_transcription_input(&app_handle, "transcribe", "CLI");
             } else if cli_args.toggle_post_process {
@@ -1161,6 +1202,17 @@ pub fn run(cli_args: CliArgs) {
             Ok(())
         })
         .on_window_event(|window, event| match event {
+            // Closing the captions window ends the session it is showing.
+            tauri::WindowEvent::CloseRequested { api, .. }
+                if window.label() == live_dictation::window::LABEL =>
+            {
+                api.prevent_close();
+                let app = window.app_handle();
+                live_dictation::window::hide(app);
+                if let Some(manager) = app.try_state::<Arc<LiveDictationManager>>() {
+                    manager.stop();
+                }
+            }
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 let tray_enabled = tray::tray_enabled_for(window.app_handle());
 
@@ -1223,6 +1275,7 @@ pub fn run(cli_args: CliArgs) {
         // Don't quit with the system output still muted or lowered, e.g. while
         // recording or during the unmute delay.
         tauri::RunEvent::Exit => {
+            live_dictation::window::save_bounds(app);
             if let Some(rm) = app.try_state::<Arc<AudioRecordingManager>>() {
                 rm.restore_output_now();
             }

@@ -389,6 +389,94 @@ impl std::ops::DerefMut for SecretMap {
     }
 }
 
+/// Palette of the live captions window.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptionTheme {
+    #[default]
+    Glass,
+    Midnight,
+    Paper,
+    Contrast,
+    Custom,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptionFont {
+    #[default]
+    Sans,
+    Serif,
+    Mono,
+}
+
+/// Live Dictation: captions of an audio device, separate from the microphone
+/// dictation settings so neither changes the other.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Type)]
+#[serde(default)]
+pub struct LiveDictationSettings {
+    /// `None`: whatever the system plays through by default.
+    pub source_id: Option<String>,
+    /// `None`: pick a suitable downloaded model.
+    pub model_id: Option<String>,
+    /// Spoken language of the audio: `auto` or a language code.
+    pub language: String,
+    /// `None`: show what was said, untranslated.
+    pub output_language: Option<String>,
+    pub theme: CaptionTheme,
+    pub custom_background: String,
+    pub custom_text: String,
+    /// Background opacity of the captions window, in percent.
+    pub opacity: u8,
+    /// Blur what is behind the window (macOS and Windows).
+    pub blur: bool,
+    pub always_on_top: bool,
+    pub font: CaptionFont,
+    /// Caption text size in CSS pixels.
+    pub font_size: u8,
+    pub show_original: bool,
+    pub show_timestamps: bool,
+}
+
+pub const CAPTION_FONT_SIZE_RANGE: (u8, u8) = (11, 72);
+
+impl Default for LiveDictationSettings {
+    fn default() -> Self {
+        Self {
+            source_id: None,
+            model_id: None,
+            language: "auto".to_string(),
+            output_language: None,
+            theme: CaptionTheme::default(),
+            custom_background: "#16202c".to_string(),
+            custom_text: "#f4f7fa".to_string(),
+            opacity: 55,
+            blur: true,
+            always_on_top: true,
+            font: CaptionFont::default(),
+            font_size: 20,
+            show_original: false,
+            show_timestamps: false,
+        }
+    }
+}
+
+impl LiveDictationSettings {
+    /// Keeps values from the frontend or a hand-edited store in range.
+    pub fn normalized(mut self) -> Self {
+        let (min, max) = CAPTION_FONT_SIZE_RANGE;
+        self.font_size = self.font_size.clamp(min, max);
+        self.opacity = self.opacity.min(100);
+        if self.language.trim().is_empty() {
+            self.language = "auto".to_string();
+        }
+        self.source_id = self.source_id.filter(|id| !id.is_empty());
+        self.model_id = self.model_id.filter(|id| !id.is_empty());
+        self.output_language = self.output_language.filter(|code| !code.is_empty());
+        self
+    }
+}
+
 /* still handy for composing the initial JSON in the store ------------- */
 /// The container-level `serde(default)` (backed by the `Default` impl below)
 /// guarantees every field — including ones added in the future — falls back to
@@ -581,6 +669,8 @@ pub struct AppSettings {
     /// `overlay_position` (position `none` → style `None`).
     #[serde(default = "default_overlay_style")]
     pub overlay_style: OverlayStyle,
+    #[serde(default)]
+    pub live_dictation: LiveDictationSettings,
 }
 
 fn default_model() -> String {
@@ -1092,6 +1182,7 @@ pub fn get_default_settings() -> AppSettings {
         language_detection: LanguageDetectionMode::default(),
         language_detection_window_secs: default_language_detection_window_secs(),
         overlay_style: default_overlay_style(),
+        live_dictation: LiveDictationSettings::default(),
     }
 }
 

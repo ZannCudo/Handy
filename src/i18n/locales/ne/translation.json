@@ -10,7 +10,10 @@
     "secureInputWarning": "⚠ Secure Input ले सर्टकटहरू रोकेको छ",
     "language": "भाषा",
     "autoLanguage": "स्वतः",
-    "otherLanguages": "अन्य भाषाहरू"
+    "otherLanguages": "अन्य भाषाहरू",
+    "startLiveDictation": "लाइभ डिक्टेसन सुरु गर्नुहोस्",
+    "stopLiveDictation": "लाइभ डिक्टेसन रोक्नुहोस्",
+    "showLiveCaptions": "क्याप्सन विन्डो देखाउनुहोस्"
   },
   "sidebar": {
     "general": "सामान्य",
@@ -20,7 +23,8 @@
     "history": "हिस्ट्री",
     "debug": "डिबग",
     "about": "बारेमा",
-    "transcribe": "ट्रान्सक्राइब"
+    "transcribe": "ट्रान्सक्राइब",
+    "liveDictation": "लाइभ डिक्टेसन"
   },
   "onboarding": {
     "customModelDescription": "आधिकारिक रूपमा समर्थित छैन",
@@ -921,6 +925,116 @@
       "options": "पाठ विकल्पहरू",
       "files": "तपाईंका फाइलहरू",
       "empty": "अहिलेसम्म कुनै फाइल ट्रान्सक्राइब गरिएको छैन।"
+    },
+    "liveDictation": {
+      "intro": "Captions for what your computer is playing, like calls, videos and streams. Speech is transcribed on this computer.",
+      "start": "Start",
+      "stop": "Stop",
+      "starting": "Loading the model…",
+      "listening": "Listening to {{source}}",
+      "stopping": "Stopping…",
+      "stopped": "Not running",
+      "behind": "Running behind. A smaller model or a GPU will keep up better.",
+      "showWindow": "Show captions window",
+      "hideWindow": "Hide captions window",
+      "audio": "Audio and language",
+      "source": {
+        "title": "Listen to",
+        "description": "The speakers or headphones to caption. You can also pick a microphone.",
+        "default": "System default output",
+        "output": "{{name}}",
+        "input": "{{name}} (microphone)",
+        "missing": "Saved device (not connected)",
+        "refresh": "Refresh device list"
+      },
+      "language": {
+        "title": "Spoken language",
+        "description": "The language you hear in the audio.",
+        "auto": "Detect automatically"
+      },
+      "outputLanguage": {
+        "title": "Caption language",
+        "description": "Translate captions into another language.",
+        "same": "Same as spoken"
+      },
+      "model": {
+        "title": "Model",
+        "description": "Live models show words as they are spoken. Translating models, such as Whisper, rewrite the current sentence as they hear more of it.",
+        "auto": "Automatic",
+        "live": "{{name}} (live)",
+        "phrase": "{{name}} (translation)"
+      },
+      "plan": {
+        "live": "{{model}} shows words as they are spoken.",
+        "phrase": "{{model}} updates the sentence you are hearing about every second and settles it at each pause.",
+        "modelTranslates": "It translates on this computer.",
+        "providerTranslates": "Finished sentences are sent to {{provider}} to be translated.",
+        "memory": "It loads its own copy of the model, so memory use is higher while it runs."
+      },
+      "translationHint": "To translate on this computer, download a model on the Models page: Whisper translates into English, and Canary covers some other pairs. Other languages need an AI provider (turn on Post Processing under Advanced).",
+      "window": "Captions window",
+      "theme": {
+        "title": "Theme",
+        "description": "Colors of the captions window.",
+        "glass": "Glass",
+        "midnight": "Midnight",
+        "paper": "Paper",
+        "contrast": "High contrast",
+        "custom": "Custom"
+      },
+      "background": {
+        "title": "Background color",
+        "description": "Background of the custom theme."
+      },
+      "textColor": {
+        "title": "Text color",
+        "description": "Text of the custom theme."
+      },
+      "opacity": {
+        "title": "Opacity",
+        "description": "How solid the window background is."
+      },
+      "textSize": {
+        "title": "Text size",
+        "description": "You can also hold Ctrl or Cmd and scroll over the captions."
+      },
+      "font": {
+        "title": "Font",
+        "description": "Typeface of the captions.",
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Monospace"
+      },
+      "blur": {
+        "title": "Blur behind window",
+        "description": "Frosted glass effect on Windows and macOS. On Linux the window is translucent without blur."
+      },
+      "onTop": {
+        "title": "Keep on top",
+        "description": "Keep the captions above other windows."
+      },
+      "showOriginal": {
+        "title": "Show original text",
+        "description": "Show what was said above each translation."
+      },
+      "showTimes": {
+        "title": "Show times",
+        "description": "Start each line with the time it was heard. Saved files include it."
+      },
+      "transcript": "Transcript",
+      "lines": "Lines: {{count}}",
+      "save": "Save to File",
+      "copy": "Copy all",
+      "clear": "Clear",
+      "error": {
+        "no_live_model": "Download a live dictation model for this language on the Models page.",
+        "model_unsuitable": "The chosen model can’t do this. Pick another model, or set Model to Automatic.",
+        "no_translator": "Nothing can translate into that language yet. Set up an AI provider, or download a translation model.",
+        "pick_spoken_language": "Choose the spoken language. The translation model can’t detect it.",
+        "model_load_failed": "The model couldn’t be loaded.",
+        "capture_failed": "Couldn’t capture audio from this device.",
+        "engine_failed": "Transcription stopped working."
+      }
     }
   },
   "footer": {
@@ -980,7 +1094,11 @@
     "filePostProcessFailedTitle": "पोस्ट प्रोसेस बिना ट्रान्सक्राइब गरियो",
     "filePostProcessFailed": "पोस्ट प्रोसेस पूरा भएन, त्यसैले ट्रान्सक्रिप्ट जस्तो थियो त्यस्तै सुरक्षित गरियो।",
     "fileTranscriptionFailedTitle": "फाइल ट्रान्सक्रिप्सन गर्न सकिएन",
-    "transcriptionFailedTitle": "ट्रान्सक्रिप्सन गर्न सकिएन"
+    "transcriptionFailedTitle": "ट्रान्सक्रिप्सन गर्न सकिएन",
+    "liveDictationFailedTitle": "लाइभ डिक्टेसन असफल",
+    "liveTranslationFailedTitle": "अनुवाद असफल",
+    "liveDictationFailed": "Open Live Dictation for details.",
+    "liveTranslationFailed": "Captions are shown untranslated. Check the AI provider under Post Processing."
   },
   "notices": {
     "errorOne": "{{n}} त्रुटि",
@@ -1017,5 +1135,21 @@
     "learnMore": "यसलाई कसरी ठिक गर्ने",
     "recorderBlocked": "अहिले सर्टकट रेकर्ड गर्न सकिँदैन — macOS Secure Input ले कुञ्जी इभेन्टहरू रोकिरहेको छ। पहिले Secure Input चेतावनी समाधान गर्नुहोस्।",
     "dismiss": "हटाउनुहोस्"
+  },
+  "captions": {
+    "editor": "Captions",
+    "idle": "Press play to start captions.",
+    "loading": "Loading the model…",
+    "waiting": "Listening. Captions appear here.",
+    "start": "Start captions",
+    "stop": "Stop captions",
+    "close": "Close and stop",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "appearance": "Appearance",
+    "latest": "Jump to latest",
+    "translating": "Translating…",
+    "move": "Drag to move",
+    "resize": "Drag to resize"
   }
 }

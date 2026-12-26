@@ -1614,7 +1614,10 @@ fn with_model_detected_language(
 /// Custom words for transcribe-cpp's `vocabulary` slot, in priority order.
 /// Empty for models without Feature::Vocabulary, which would warn on every run
 /// and rely on fuzzy correction instead.
-fn vocabulary_for_model(supports_vocabulary: bool, custom_words: &[String]) -> Vec<String> {
+pub(crate) fn vocabulary_for_model(
+    supports_vocabulary: bool,
+    custom_words: &[String],
+) -> Vec<String> {
     if supports_vocabulary {
         custom_words.to_vec()
     } else {
@@ -1625,7 +1628,7 @@ fn vocabulary_for_model(supports_vocabulary: bool, custom_words: &[String]) -> V
 /// Whether `text` is the custom words read back instead of a transcript. A
 /// model that takes them as a prompt can answer audio with no speech in it by
 /// repeating the list, or the end of it, in order.
-fn echoes_vocabulary(text: &str, vocabulary: &[String]) -> bool {
+pub(crate) fn echoes_vocabulary(text: &str, vocabulary: &[String]) -> bool {
     let words = |s: &str| -> Vec<String> {
         s.split(|c: char| !c.is_alphanumeric())
             .filter(|word| !word.is_empty())
@@ -1686,7 +1689,7 @@ fn transcribe_cpp_run_plan(
     }
 }
 
-fn post_process_transcription_text(
+pub(crate) fn post_process_transcription_text(
     raw: String,
     settings: &AppSettings,
     custom_words_already_prompted: bool,
@@ -1898,7 +1901,7 @@ pub fn describe_compute_devices(tm: &TranscriptionManager) -> Result<Vec<String>
 /// exact device; without a valid exact device it has the retired generic GPU
 /// state's new Auto semantics. An emulated x64 process on Windows ARM64 forces
 /// strict CPU for every setting.
-fn select_transcribe_backend(setting: TranscribeAcceleratorSetting) -> Backend {
+pub(crate) fn select_transcribe_backend(setting: TranscribeAcceleratorSetting) -> Backend {
     select_transcribe_backend_for_host(setting, transcribe_gpu_disabled_for_host())
 }
 
@@ -1917,7 +1920,7 @@ fn select_transcribe_backend_for_host(
 /// settings store a key based on the backend's stable `device_id` (falling
 /// back to name for backends such as Metal that do not report one). The
 /// worker falls back to automatic selection if that device is gone.
-fn resolve_gpu_device(
+pub(crate) fn resolve_gpu_device(
     setting: TranscribeAcceleratorSetting,
     gpu_device: Option<&str>,
 ) -> Option<String> {
@@ -1934,7 +1937,7 @@ pub struct GpuDeviceOption {
     pub total_vram_mb: usize,
 }
 
-fn transcribe_gpu_disabled_for_host() -> bool {
+pub(crate) fn transcribe_gpu_disabled_for_host() -> bool {
     crate::utils::is_windows_x64_emulated_on_arm64()
 }
 

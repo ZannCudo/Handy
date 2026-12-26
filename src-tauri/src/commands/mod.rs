@@ -1,5 +1,6 @@
 pub mod audio;
 pub mod history;
+pub mod live_dictation;
 pub mod models;
 pub mod transcription;
 

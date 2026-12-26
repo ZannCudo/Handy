@@ -97,6 +97,16 @@ struct CatalogModel {
     min_engine: Option<String>,
     /// Every published file, keyed by quant.
     files: HashMap<String, CatalogFile>,
+    /// What a model that translates can translate from and to.
+    #[serde(default)]
+    translation: Option<CatalogTranslation>,
+}
+
+#[derive(Deserialize)]
+struct CatalogTranslation {
+    targets: Vec<String>,
+    /// `[from, to]` pairs; `None` when any source goes to any target.
+    pairs: Option<Vec<(String, String)>>,
 }
 
 #[derive(Deserialize)]
@@ -313,6 +323,28 @@ static ROOT: Lazy<CatalogRoot> = Lazy::new(|| {
     );
     root
 });
+
+/// Whether the catalog model `model_id` (`{repo_id}/{filename}`) translates
+/// `source` into `target`; `source` is `None` when it isn't known. `None` for
+/// a model the catalog doesn't list, or lists without translation data.
+pub fn translates(model_id: &str, source: Option<&str>, target: &str) -> Option<bool> {
+    let repository = model_id.rsplit_once('/').map(|(repo, _)| repo)?;
+    let translation = ROOT
+        .models
+        .iter()
+        .find(|m| m.repository == repository)?
+        .translation
+        .as_ref()?;
+    let same = |a: &str, b: &str| language_identity(a) == language_identity(b);
+    Some(match (&translation.pairs, source) {
+        (Some(pairs), Some(source)) => pairs
+            .iter()
+            .any(|(from, to)| same(from, source) && same(to, target)),
+        // Fixed pairs need to know the source.
+        (Some(_), None) => false,
+        (None, _) => translation.targets.iter().any(|t| same(t, target)),
+    })
+}
 
 /// Transcription models: the only role Handy can load. Language ID, VAD and
 /// diarization models are published alongside them but produce no text.
