@@ -12,6 +12,17 @@ interface AccelerationSelectorProps {
   disabled?: boolean;
   /** Called once a new choice has been saved. */
   onChanged?: () => Promise<void>;
+  /** A choice kept somewhere other than the dictation settings, edited in
+   * place of them. */
+  separate?: {
+    accelerator: TranscribeAcceleratorSetting;
+    gpuDevice: string | null;
+    description: string;
+    onSelect: (
+      accelerator: TranscribeAcceleratorSetting,
+      gpuDevice: string | null,
+    ) => void;
+  };
 }
 
 /**
@@ -45,6 +56,7 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
   grouped = false,
   disabled = false,
   onChanged,
+  separate,
 }) => {
   const { t } = useTranslation();
   const { getSetting, updateSetting, isUpdating } = useSettings();
@@ -84,8 +96,12 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
     });
   }, [t]);
 
-  const currentAccelerator = getSetting("transcribe_accelerator") ?? "auto";
-  const currentGpuDevice = getSetting("transcribe_gpu_device") ?? null;
+  const currentAccelerator = separate
+    ? separate.accelerator
+    : (getSetting("transcribe_accelerator") ?? "auto");
+  const currentGpuDevice = separate
+    ? separate.gpuDevice
+    : (getSetting("transcribe_gpu_device") ?? null);
   const currentTranscribe = encodeTranscribeValue(
     currentAccelerator as TranscribeAcceleratorSetting,
     currentGpuDevice as string | null,
@@ -98,6 +114,10 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
 
   const handleTranscribeChange = async (value: string) => {
     const { accelerator, gpuDevice } = decodeTranscribeValue(value);
+    if (separate) {
+      separate.onSelect(accelerator, gpuDevice);
+      return;
+    }
     // Save the device first to avoid `gpu + null` being normalized to Auto.
     await updateSetting("transcribe_gpu_device", gpuDevice);
     await updateSetting("transcribe_accelerator", accelerator);
@@ -107,7 +127,10 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
   return (
     <SettingContainer
       title={t("settings.advanced.acceleration.transcribe.title")}
-      description={t("settings.advanced.acceleration.transcribe.description")}
+      description={
+        separate?.description ??
+        t("settings.advanced.acceleration.transcribe.description")
+      }
       descriptionMode={descriptionMode}
       grouped={grouped}
       layout="horizontal"
@@ -118,8 +141,9 @@ export const AccelerationSelector: FC<AccelerationSelectorProps> = ({
         onSelect={handleTranscribeChange}
         disabled={
           disabled ||
-          isUpdating("transcribe_accelerator") ||
-          isUpdating("transcribe_gpu_device")
+          (!separate &&
+            (isUpdating("transcribe_accelerator") ||
+              isUpdating("transcribe_gpu_device")))
         }
       />
     </SettingContainer>

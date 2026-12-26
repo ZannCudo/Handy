@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 import {
   commands,
   type AudioSource,
+  type CaptionDraft,
   type CaptionFont,
   type CaptionLine,
   type CaptionTheme,
@@ -18,7 +19,7 @@ import {
   saveTranscript,
 } from "@/lib/liveDictation";
 import { useModelStore } from "@/stores/modelStore";
-import { useTranscriptionJobsStore } from "@/stores/transcriptionJobsStore";
+import { colorsOf } from "@/captions/themes";
 import { Button } from "../../ui/Button";
 import { Dropdown, type DropdownOption } from "../../ui/Dropdown";
 import { SettingContainer } from "../../ui/SettingContainer";
@@ -38,6 +39,7 @@ const THEMES: CaptionTheme[] = [
   "custom",
 ];
 const FONTS: CaptionFont[] = ["sans", "serif", "mono"];
+const DRAFT_MODES: CaptionDraft[] = ["separate", "inline", "hidden"];
 
 export const LiveDictationSettings: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -51,11 +53,6 @@ export const LiveDictationSettings: React.FC = () => {
   const [sources, setSources] = useState<AudioSource[]>([]);
   const [preview, setPreview] = useState<LiveDictationPreview | null>(null);
   const models = useModelStore((s) => s.models);
-  // As in Transcribe: not while a file job is using the accelerator.
-  const transcribing = useTranscriptionJobsStore(
-    (state) => Object.keys(state.jobs).length > 0,
-  );
-
   const usableModels = useMemo(
     () =>
       models.filter(
@@ -192,7 +189,7 @@ export const LiveDictationSettings: React.FC = () => {
             {t(`${key}.showWindow`)}
           </Button>
           <Button variant="secondary" onClick={commands.hideLiveCaptions}>
-            {t(`${key}.hideWindow`)}
+            {t(`${key}.closeWindow`)}
           </Button>
         </div>
         <div className="flex items-center gap-3 text-xs text-ink-3">
@@ -279,10 +276,12 @@ export const LiveDictationSettings: React.FC = () => {
         <AccelerationSelector
           descriptionMode="tooltip"
           grouped
-          disabled={transcribing}
-          onChanged={async () => {
-            await commands.restartLiveDictation();
-            setPreview(await commands.previewLiveDictation());
+          separate={{
+            accelerator: settings.accelerator,
+            gpuDevice: settings.gpu_device,
+            description: t(`${key}.acceleration`),
+            onSelect: (accelerator, gpu_device) =>
+              update({ accelerator, gpu_device }),
           }}
         />
       </SettingsGroup>
@@ -291,6 +290,54 @@ export const LiveDictationSettings: React.FC = () => {
       {settings.output_language && !preview?.model_translates && (
         <p className="px-4 text-xs text-ink-3">{t(`${key}.translationHint`)}</p>
       )}
+
+      <SettingsGroup title={t(`${key}.readability`)}>
+        <SettingContainer
+          title={t(`${key}.draft.title`)}
+          description={t(`${key}.draft.description`)}
+          grouped
+        >
+          <Dropdown
+            options={DRAFT_MODES.map((mode) => ({
+              value: mode,
+              label: t(`${key}.draft.${mode}`),
+            }))}
+            selectedValue={settings.draft}
+            onSelect={(draft) => update({ draft: draft as CaptionDraft })}
+          />
+        </SettingContainer>
+        {(
+          [
+            ["confirmed_color", "confirmedColor", "text"],
+            ["unconfirmed_color", "unconfirmedColor", "draft"],
+          ] as const
+        ).map(([field, name, part]) => (
+          <SettingContainer
+            key={field}
+            title={t(`${key}.${name}.title`)}
+            description={t(`${key}.${name}.description`)}
+            grouped
+          >
+            <div className="flex items-center gap-2">
+              {settings[field] && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => update({ [field]: null })}
+                >
+                  {t(`${key}.resetColor`)}
+                </Button>
+              )}
+              <input
+                type="color"
+                aria-label={t(`${key}.${name}.title`)}
+                value={colorsOf(settings)[part]}
+                onChange={(e) => update({ [field]: e.target.value })}
+              />
+            </div>
+          </SettingContainer>
+        ))}
+      </SettingsGroup>
 
       <SettingsGroup title={t(`${key}.window`)}>
         <SettingContainer
@@ -307,27 +354,20 @@ export const LiveDictationSettings: React.FC = () => {
             onSelect={(theme) => update({ theme: theme as CaptionTheme })}
           />
         </SettingContainer>
-        {settings.theme === "custom" &&
-          (
-            [
-              ["custom_background", "background"],
-              ["custom_text", "textColor"],
-            ] as const
-          ).map(([field, name]) => (
-            <SettingContainer
-              key={field}
-              title={t(`${key}.${name}.title`)}
-              description={t(`${key}.${name}.description`)}
-              grouped
-            >
-              <input
-                type="color"
-                aria-label={t(`${key}.${name}.title`)}
-                value={settings[field]}
-                onChange={(e) => update({ [field]: e.target.value })}
-              />
-            </SettingContainer>
-          ))}
+        {settings.theme === "custom" && (
+          <SettingContainer
+            title={t(`${key}.background.title`)}
+            description={t(`${key}.background.description`)}
+            grouped
+          >
+            <input
+              type="color"
+              aria-label={t(`${key}.background.title`)}
+              value={settings.custom_background}
+              onChange={(e) => update({ custom_background: e.target.value })}
+            />
+          </SettingContainer>
+        )}
         <Slider
           label={t(`${key}.opacity.title`)}
           description={t(`${key}.opacity.description`)}

@@ -10,9 +10,7 @@ use transcribe_cpp::{Backend, RunOptions, StreamOptions, Task};
 
 use super::capture::{self, Capture, CaptureEvent, Resampler};
 use super::plan::{Plan, Route};
-use super::segmenter::{
-    agreement, complete_sentences, remainder, Limits, Segmenter, Step, SAMPLE_RATE,
-};
+use super::segmenter::{complete_sentences, remainder, Limits, Segmenter, Step, SAMPLE_RATE};
 use super::translate::Translator;
 use super::{
     LiveDictationError, LiveDictationErrorCode, LiveDictationManager, LiveDictationPartial,
@@ -29,7 +27,7 @@ use crate::managers::transcription::{
     echoes_vocabulary, post_process_transcription_text, resolve_gpu_device,
     select_transcribe_backend, transcribe_gpu_disabled_for_host, vocabulary_for_model,
 };
-use crate::settings::AppSettings;
+use crate::settings::{get_settings, AppSettings, CaptionDraft};
 
 /// How often the loop wakes without audio.
 const TICK: Duration = Duration::from_millis(100);
@@ -65,9 +63,8 @@ struct Segment {
     stream_id: u32,
     /// The part of the stream's committed text already made into lines.
     emitted: String,
-    /// Phrase mode: how much audio the latest preview heard, and its text.
+    /// Phrase mode: how much audio the latest preview heard.
     previewed: usize,
-    preview: String,
 }
 
 struct Input {
@@ -176,13 +173,13 @@ fn load(
         .state::<Arc<ModelManager>>()
         .get_model_path(&plan.model_id)
         .map_err(|e| error(LiveDictationErrorCode::ModelLoadFailed, e))?;
-    // The same Hardware Acceleration choice dictation loads with.
-    let accelerator = settings.transcribe_accelerator;
-    let (backend, device) =
-        match resolve_gpu_device(accelerator, settings.transcribe_gpu_device.as_deref()) {
-            Some(key) => (Backend::Auto, DeviceSelector::Key(key)),
-            None => (select_transcribe_backend(accelerator), DeviceSelector::Auto),
-        };
+    // Its own choice, not the one dictation loads with.
+    let live = &settings.live_dictation;
+    let accelerator = live.accelerator;
+    let (backend, device) = match resolve_gpu_device(accelerator, live.gpu_device.as_deref()) {
+        Some(key) => (Backend::Auto, DeviceSelector::Key(key)),
+        None => (select_transcribe_backend(accelerator), DeviceSelector::Auto),
+    };
     let engine = EngineSupervisor::new(!transcribe_gpu_disabled_for_host());
     let info = engine
         .load(LoadSpec {
@@ -447,7 +444,6 @@ impl Session<'_> {
             stream_id,
             emitted: String::new(),
             previewed: 0,
-            preview: String::new(),
         });
         Ok(())
     }
@@ -466,11 +462,20 @@ impl Session<'_> {
                 segment.emitted.push_str(&rest[..length]);
             }
         }
-        let partial = LiveDictationPartial {
-            committed: remainder(&committed, &segment.emitted)
-                .trim_start()
-                .to_string(),
-            tentative,
+        let heard = remainder(&committed, &segment.emitted)
+            .trim_start()
+            .to_string();
+        // Text still to be translated isn't confirmed caption text.
+        let partial = if self.translator.is_some() {
+            LiveDictationPartial {
+                committed: String::new(),
+                tentative: heard + &tentative,
+            }
+        } else {
+            LiveDictationPartial {
+                committed: heard,
+                tentative,
+            }
         };
         if let Some(text) = finished {
             self.line(text, None);
@@ -495,6 +500,10 @@ impl Session<'_> {
             return;
         }
         segment.previewed = segment.audio.len();
+        // Read now, not at the start, so hiding drafts doesn't need a restart.
+        if get_settings(&self.manager.app).live_dictation.draft == CaptionDraft::Hidden {
+            return;
+        }
         let mut audio = segment.audio.clone();
         audio.resize(audio.len().max(PADDED_PHRASE), 0.0);
 
@@ -509,13 +518,11 @@ impl Session<'_> {
         if echoes_vocabulary(&transcript.text, &self.run.vocabulary) {
             return;
         }
-        let text = transcript.text.trim_start();
-        let settled = agreement(&segment.preview, text);
+        // All of it may still change: the final decode can reword any part.
         let partial = LiveDictationPartial {
-            committed: text[..settled].to_string(),
-            tentative: text[settled..].to_string(),
+            committed: String::new(),
+            tentative: transcript.text.trim_start().to_string(),
         };
-        segment.preview = text.to_string();
         self.manager.set_partial(self.generation, partial);
     }
 

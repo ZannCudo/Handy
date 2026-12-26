@@ -41,9 +41,12 @@ body,
   scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent;
 }
 
-/* Captions sit at the bottom and push older ones up and out of view. */
+/* Captions sit at the bottom and push older ones up and out of view. The
+   view clips the lines rolling in, so they don't add to what can scroll. */
 .flow {
+  flex: none;
   margin-top: auto;
+  overflow: clip;
   font-size: var(--size);
   line-height: 1.38;
   text-shadow: var(--shadow);
@@ -57,32 +60,50 @@ body,
   caret-color: var(--text);
 }
 
-/* The newest line reads strongest; reading back restores the rest. */
-.editor > div {
-  opacity: 0.74;
-  transition: opacity 160ms;
+/* Confirmed text is solid; text that may change is colored and italic, so
+   the two differ by more than color. */
+.current {
+  white-space: pre-wrap;
+  user-select: text;
 }
-.editor > div:last-child,
-.editor:hover > div,
-.editor:focus > div {
-  opacity: 1;
+.tentative,
+.editor > div[data-pending="true"],
+.draft {
+  color: var(--draft);
+  font-style: italic;
 }
 
-.editor > div[data-pending="true"] {
-  font-style: italic;
+/* A fixed two lines: rewriting inside it moves nothing above. */
+.draft {
+  flex: none;
+  padding: 4px 14px 6px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  font-size: calc(var(--size) * 0.92);
+  line-height: 1.38;
+  text-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.draft > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 2.76em;
+  overflow: hidden;
+  user-select: text;
+}
+/* A short window keeps the room for confirmed text. */
+@media (max-height: 150px) {
+  .draft {
+    padding-block: 1px 3px;
+  }
+  .draft > div {
+    height: 1.38em;
+  }
 }
 
 .editor ::selection,
 .partial ::selection {
   background: color-mix(in srgb, var(--text) 32%, transparent);
-}
-
-.partial {
-  user-select: text;
-  white-space: pre-wrap;
-}
-.partial .tentative {
-  opacity: 0.58;
 }
 
 .message {
@@ -230,9 +251,22 @@ body,
   justify-content: space-between;
   gap: 8px;
 }
+.panel select,
 .panel input[type="range"] {
   width: 110px;
   accent-color: #f06ba6;
+}
+.panel select {
+  border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 4px;
+  background: var(--solid-bg);
+  color: var(--text);
+  font: inherit;
+}
+.panel > button {
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+  font: inherit;
 }
 .swatches {
   display: flex;
@@ -251,7 +285,7 @@ body,
 .latest {
   position: absolute;
   right: 12px;
-  bottom: 8px;
+  top: 38px;
   z-index: 2;
   padding: 4px 10px;
   border: 0;

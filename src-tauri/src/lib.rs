@@ -851,7 +851,6 @@ pub fn run(cli_args: CliArgs) {
             commands::live_dictation::list_live_dictation_sources,
             commands::live_dictation::start_live_dictation,
             commands::live_dictation::stop_live_dictation,
-            commands::live_dictation::restart_live_dictation,
             commands::live_dictation::clear_live_dictation,
             commands::live_dictation::change_live_dictation_settings,
             commands::live_dictation::show_live_captions,

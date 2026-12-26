@@ -30,12 +30,12 @@ impl Limits {
         hard_max: ms(40_000),
     };
 
-    /// Phrase by phrase, text only appears when a segment ends.
+    /// Phrase by phrase, text is only confirmed when a segment ends.
     pub const PHRASE: Limits = Limits {
         pause: ms(250),
-        soft_max: ms(8_000),
+        soft_max: ms(6_000),
         short_pause: ms(60),
-        hard_max: ms(16_000),
+        hard_max: ms(12_000),
     };
 }
 
@@ -137,28 +137,6 @@ pub fn complete_sentences(text: &str) -> usize {
             if (wide || sentence.chars().count() >= MIN_CHARS) && !abbreviation {
                 end = cut;
             }
-        }
-    }
-    end
-}
-
-/// How much of `current`, in bytes, an earlier pass over less of the same
-/// audio also heard: the part unlikely to change again. Ends between words.
-pub fn agreement(previous: &str, current: &str) -> usize {
-    let mut end = 0;
-    let mut earlier = previous.chars();
-    let mut chars = current.char_indices().peekable();
-    while let Some((index, c)) = chars.next() {
-        if earlier.next() != Some(c) {
-            break;
-        }
-        // Chinese and Japanese have no spaces; any character ends a word.
-        let boundary = c >= '\u{3000}'
-            || chars
-                .peek()
-                .is_none_or(|(_, next)| !next.is_alphanumeric() && *next != '\'');
-        if boundary {
-            end = index + c.len_utf8();
         }
     }
     end
@@ -276,17 +254,6 @@ mod tests {
             &text[..complete_sentences(text)],
             "The first sentence is here. Is this the second one?"
         );
-    }
-
-    #[test]
-    fn agreement_keeps_whole_words_both_passes_heard() {
-        let current = "the weather is nicer today";
-        let length = agreement("the weather is nice", current);
-        assert_eq!(&current[..length], "the weather is");
-        assert_eq!(agreement("", "anything"), 0);
-        assert_eq!(agreement("same text", "same text"), 9);
-        let current = "今天天气很好";
-        assert_eq!(&current[..agreement("今天天", current)], "今天天");
     }
 
     #[test]

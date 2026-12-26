@@ -936,7 +936,6 @@
       "stopped": "Not running",
       "behind": "Running behind. A smaller model or a GPU will keep up better.",
       "showWindow": "Show captions window",
-      "hideWindow": "Hide captions window",
       "audio": "Audio and language",
       "source": {
         "title": "Listen to",
@@ -959,14 +958,14 @@
       },
       "model": {
         "title": "Model",
-        "description": "Live models show words as they are spoken. Translating models, such as Whisper, rewrite the current sentence as they hear more of it.",
+        "description": "Chosen separately from the dictation model. It loads when you start captions and unloads when you stop or close the window.",
         "auto": "Automatic",
         "live": "{{name}} (live)",
         "phrase": "{{name}} (translation)"
       },
       "plan": {
         "live": "{{model}} shows words as they are spoken.",
-        "phrase": "{{model}} updates the sentence you are hearing about every second and settles it at each pause.",
+        "phrase": "{{model}} drafts the sentence you are hearing about every second and confirms it at each pause.",
         "modelTranslates": "It translates on this computer.",
         "providerTranslates": "Finished sentences are sent to {{provider}} to be translated.",
         "memory": "It loads its own copy of the model, so memory use is higher while it runs."
@@ -985,10 +984,6 @@
       "background": {
         "title": "Background color",
         "description": "Background of the custom theme."
-      },
-      "textColor": {
-        "title": "Text color",
-        "description": "Text of the custom theme."
       },
       "opacity": {
         "title": "Opacity",
@@ -1034,7 +1029,26 @@
         "model_load_failed": "The model couldn’t be loaded.",
         "capture_failed": "Couldn’t capture audio from this device.",
         "engine_failed": "Transcription stopped working."
-      }
+      },
+      "closeWindow": "Close captions window",
+      "acceleration": "Used by Live Dictation only. Changing it has no effect on dictation or file transcription.",
+      "readability": "Reading live text",
+      "draft": {
+        "title": "Unconfirmed text",
+        "description": "Text that may still change as more is heard. Confirmed text never changes.",
+        "separate": "In its own area below",
+        "inline": "After the confirmed text",
+        "hidden": "Don’t show it"
+      },
+      "confirmedColor": {
+        "title": "Confirmed text color",
+        "description": "Finished text that will not change."
+      },
+      "unconfirmedColor": {
+        "title": "Unconfirmed text color",
+        "description": "Text that may still be rewritten."
+      },
+      "resetColor": "Use theme color"
     }
   },
   "footer": {
@@ -1150,6 +1164,7 @@
     "latest": "Jump to latest",
     "translating": "Translating…",
     "move": "Drag to move",
-    "resize": "Drag to resize"
+    "resize": "Drag to resize",
+    "draft": "Unconfirmed text"
   }
 }

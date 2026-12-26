@@ -109,7 +109,8 @@ pub struct LiveDictationLine {
     pub line: CaptionLine,
 }
 
-/// The sentence still being heard. `committed` won't change; `tentative` may.
+/// What is heard and not yet a line. `committed` is final text in the caption
+/// language; `tentative` may still change.
 #[derive(Clone, Debug, Default, Serialize, Type, tauri_specta::Event)]
 pub struct LiveDictationPartial {
     pub committed: String,
@@ -215,7 +216,6 @@ impl LiveDictationManager {
         let models = self.app.state::<Arc<ModelManager>>().get_available_models();
         plan::plan(
             &models,
-            &settings.selected_model,
             &settings.live_dictation,
             translate::provider_label(settings).is_some(),
         )

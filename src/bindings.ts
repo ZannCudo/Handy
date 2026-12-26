@@ -1109,21 +1109,13 @@ async stopLiveDictation() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-/**
- * Restarts a running session so it picks up a setting it shares with
- * dictation, such as Hardware Acceleration.
- */
-async restartLiveDictation() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("restart_live_dictation") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 async clearLiveDictation() : Promise<void> {
     await TAURI_INVOKE("clear_live_dictation");
 },
+/**
+ * Synchronous so that quick changes, a dragged slider say, are saved in the
+ * order they were made.
+ */
 async changeLiveDictationSettings(settings: LiveDictationSettings) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_live_dictation_settings", { settings }) };
@@ -1333,6 +1325,22 @@ export type AutoUnavailableReason =
 { kind: "no_match" }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+/**
+ * Where the captions window puts text that may still change.
+ */
+export type CaptionDraft = 
+/**
+ * In its own fixed area, so confirmed text never moves as it changes.
+ */
+"separate" | 
+/**
+ * Right after the confirmed text.
+ */
+"inline" | 
+/**
+ * Not at all: only confirmed text is shown.
+ */
+"hidden"
 export type CaptionFont = "sans" | "serif" | "mono"
 export type CaptionLine = { id: number; 
 /**
@@ -1476,7 +1484,8 @@ export type LiveDictationLevel = { level: number }
  */
 export type LiveDictationLine = { line: CaptionLine }
 /**
- * The sentence still being heard. `committed` won't change; `tentative` may.
+ * What is heard and not yet a line. `committed` is final text in the caption
+ * language; `tentative` may still change.
  */
 export type LiveDictationPartial = { committed: string; tentative: string }
 /**
@@ -1511,7 +1520,16 @@ language: string;
 /**
  * `None`: show what was said, untranslated.
  */
-output_language: string | null; theme: CaptionTheme; custom_background: string; custom_text: string; 
+output_language: string | null; 
+/**
+ * Live Dictation's own Hardware Acceleration choice; dictation's is
+ * `AppSettings::transcribe_accelerator`.
+ */
+accelerator: TranscribeAcceleratorSetting; gpu_device: string | null; draft: CaptionDraft; 
+/**
+ * `None`: the theme's color.
+ */
+confirmed_color: string | null; unconfirmed_color: string | null; theme: CaptionTheme; custom_background: string; 
 /**
  * Background opacity of the captions window, in percent.
  */

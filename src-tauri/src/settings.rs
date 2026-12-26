@@ -410,6 +410,19 @@ pub enum CaptionFont {
     Mono,
 }
 
+/// Where the captions window puts text that may still change.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptionDraft {
+    /// In its own fixed area, so confirmed text never moves as it changes.
+    #[default]
+    Separate,
+    /// Right after the confirmed text.
+    Inline,
+    /// Not at all: only confirmed text is shown.
+    Hidden,
+}
+
 /// Live Dictation: captions of an audio device, separate from the microphone
 /// dictation settings so neither changes the other.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Type)]
@@ -423,9 +436,16 @@ pub struct LiveDictationSettings {
     pub language: String,
     /// `None`: show what was said, untranslated.
     pub output_language: Option<String>,
+    /// Live Dictation's own Hardware Acceleration choice; dictation's is
+    /// `AppSettings::transcribe_accelerator`.
+    pub accelerator: TranscribeAcceleratorSetting,
+    pub gpu_device: Option<String>,
+    pub draft: CaptionDraft,
+    /// `None`: the theme's color.
+    pub confirmed_color: Option<String>,
+    pub unconfirmed_color: Option<String>,
     pub theme: CaptionTheme,
     pub custom_background: String,
-    pub custom_text: String,
     /// Background opacity of the captions window, in percent.
     pub opacity: u8,
     /// Blur what is behind the window (macOS and Windows).
@@ -447,9 +467,13 @@ impl Default for LiveDictationSettings {
             model_id: None,
             language: "auto".to_string(),
             output_language: None,
+            accelerator: TranscribeAcceleratorSetting::Auto,
+            gpu_device: None,
+            draft: CaptionDraft::default(),
+            confirmed_color: None,
+            unconfirmed_color: None,
             theme: CaptionTheme::default(),
             custom_background: "#16202c".to_string(),
-            custom_text: "#f4f7fa".to_string(),
             opacity: 55,
             blur: true,
             always_on_top: true,
@@ -473,6 +497,9 @@ impl LiveDictationSettings {
         self.source_id = self.source_id.filter(|id| !id.is_empty());
         self.model_id = self.model_id.filter(|id| !id.is_empty());
         self.output_language = self.output_language.filter(|code| !code.is_empty());
+        self.gpu_device = self.gpu_device.filter(|id| !id.is_empty());
+        self.confirmed_color = self.confirmed_color.filter(|color| !color.is_empty());
+        self.unconfirmed_color = self.unconfirmed_color.filter(|color| !color.is_empty());
         self
     }
 }

@@ -89,11 +89,11 @@ fn translates(model: &ModelInfo, language: &str, target: &str) -> bool {
         .unwrap_or_else(|| canonical_language_code(target) == "en")
 }
 
-/// `models` is in the catalog's order of preference; `dictation_model` is
-/// preferred among equals. `has_provider` is whether an AI provider is set up.
+/// `models` is in the catalog's order of preference. `has_provider` is
+/// whether an AI provider is set up. The dictation model plays no part: the
+/// two features choose their models independently.
 pub fn plan(
     models: &[ModelInfo],
-    dictation_model: &str,
     settings: &LiveDictationSettings,
     has_provider: bool,
 ) -> Result<Plan, PlanError> {
@@ -102,8 +102,6 @@ pub fn plan(
     let preferred = || {
         models
             .iter()
-            .filter(|m| m.id == dictation_model)
-            .chain(models.iter().filter(|m| m.id != dictation_model))
             .filter(|m| m.is_downloaded && speaks(m, language))
     };
     let make = |model: &ModelInfo, route: Route| Plan {
@@ -152,14 +150,13 @@ pub fn plan(
         Some(target) => live()
             .find(|m| translates(m, language, target))
             .or_else(|| {
-                let able = || preferred().filter(|m| translates(m, language, target));
-                able().find(|m| m.id == dictation_model).or_else(|| {
-                    // The best balance of speed and accuracy.
-                    able().max_by(|a, b| {
+                // The best balance of speed and accuracy.
+                preferred()
+                    .filter(|m| translates(m, language, target))
+                    .max_by(|a, b| {
                         (a.speed_score + a.accuracy_score)
                             .total_cmp(&(b.speed_score + b.accuracy_score))
                     })
-                })
             })
             .and_then(with)
             .or_else(|| live().find_map(with)),
@@ -229,7 +226,7 @@ mod tests {
 
     #[test]
     fn captions_use_a_live_model() {
-        let plan = plan(&models(), "batch", &settings("auto", None), false).unwrap();
+        let plan = plan(&models(), &settings("auto", None), false).unwrap();
         assert_eq!(plan.model_id, "live-en");
         assert_eq!(plan.route, Route::Original);
         assert!(!plan.phrase_mode);
@@ -237,20 +234,20 @@ mod tests {
 
     #[test]
     fn the_spoken_language_picks_the_model_and_its_spelling() {
-        let plan = plan(&models(), "", &settings("de", None), false).unwrap();
+        let plan = plan(&models(), &settings("de", None), false).unwrap();
         assert_eq!(plan.model_id, "live-multi");
         assert_eq!(plan.language, "de-DE");
     }
 
     #[test]
     fn the_same_output_language_is_not_a_translation() {
-        let plan = plan(&models(), "", &settings("en", Some("en")), false).unwrap();
+        let plan = plan(&models(), &settings("en", Some("en")), false).unwrap();
         assert_eq!(plan.route, Route::Original);
     }
 
     #[test]
     fn a_provider_translates_a_live_model() {
-        let plan = plan(&models(), "", &settings("de", Some("ja")), true).unwrap();
+        let plan = plan(&models(), &settings("de", Some("ja")), true).unwrap();
         assert_eq!(plan.model_id, "live-multi");
         assert_eq!(
             plan.route,
@@ -262,7 +259,7 @@ mod tests {
 
     #[test]
     fn a_translating_model_is_preferred_to_the_provider() {
-        let plan = plan(&models(), "", &settings("de", Some("en")), true).unwrap();
+        let plan = plan(&models(), &settings("de", Some("en")), true).unwrap();
         assert_eq!(plan.model_id, "batch");
         assert_eq!(
             plan.route,
@@ -274,21 +271,21 @@ mod tests {
 
     #[test]
     fn without_a_provider_a_translating_model_works_by_phrase() {
-        let plan = plan(&models(), "", &settings("de", Some("en")), false).unwrap();
+        let plan = plan(&models(), &settings("de", Some("en")), false).unwrap();
         assert_eq!(plan.model_id, "batch");
         assert!(plan.phrase_mode);
     }
 
     #[test]
     fn explains_what_is_missing() {
-        let none = plan(&models(), "", &settings("ja", None), false);
+        let none = plan(&models(), &settings("ja", None), false);
         assert_eq!(none, Err(PlanError::NoLiveModel));
-        let untranslatable = plan(&models(), "", &settings("de", Some("ja")), false);
+        let untranslatable = plan(&models(), &settings("de", Some("ja")), false);
         assert_eq!(untranslatable, Err(PlanError::NoTranslator));
         let mut chosen = settings("de", None);
         chosen.model_id = Some("live-en".into());
         assert_eq!(
-            plan(&models(), "", &chosen, false),
+            plan(&models(), &chosen, false),
             Err(PlanError::ModelUnsuitable)
         );
     }

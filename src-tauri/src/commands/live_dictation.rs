@@ -78,7 +78,9 @@ pub fn change_live_dictation_settings(
     if (old.always_on_top, old.blur) != (new.always_on_top, new.blur) {
         window::apply(&app, &new);
     }
-    let session_changed = old.source_id != new.source_id
+    let session_changed = old.accelerator != new.accelerator
+        || old.gpu_device != new.gpu_device
+        || old.source_id != new.source_id
         || old.model_id != new.model_id
         || old.language != new.language
         || old.output_language != new.output_language;
@@ -92,17 +94,6 @@ pub fn change_live_dictation_settings(
     Ok(())
 }
 
-/// Restarts a running session so it picks up a setting it shares with
-/// dictation, such as Hardware Acceleration.
-#[tauri::command]
-#[specta::specta]
-pub async fn restart_live_dictation(
-    manager: State<'_, Arc<LiveDictationManager>>,
-) -> Result<(), String> {
-    manager.restart_if_running();
-    Ok(())
-}
-
 #[tauri::command]
 #[specta::specta]
 pub fn show_live_captions(app: AppHandle) {
@@ -111,6 +102,8 @@ pub fn show_live_captions(app: AppHandle) {
 
 #[tauri::command]
 #[specta::specta]
-pub fn hide_live_captions(app: AppHandle) {
+pub fn hide_live_captions(app: AppHandle, manager: State<'_, Arc<LiveDictationManager>>) {
     window::hide(&app);
+    // Closing the window ends the session and unloads its model.
+    manager.stop();
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { listen } from "@tauri-apps/api/event";
 import {
   commands,
@@ -24,6 +25,8 @@ export const useLiveDictation = (handlers: Handlers = {}) => {
     tentative: "",
   });
   const [level, setLevel] = useState(0);
+  /** The highest line id seen: a higher one is a new line. */
+  const newest = useRef(0);
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
 
@@ -41,9 +44,19 @@ export const useLiveDictation = (handlers: Handlers = {}) => {
       await Promise.all([
         track(events.liveDictationStatus.listen((e) => setStatus(e.payload))),
         track(
-          events.liveDictationLine.listen((e) =>
-            handlersRef.current.onLine?.(e.payload.line),
-          ),
+          events.liveDictationLine.listen(({ payload: { line } }) => {
+            if (line.id <= newest.current) {
+              handlersRef.current.onLine?.(line);
+              return;
+            }
+            newest.current = line.id;
+            // The new line replaces the draft it came from in one paint, so
+            // the text is never on screen twice.
+            flushSync(() => {
+              setPartial({ committed: "", tentative: "" });
+              handlersRef.current.onLine?.(line);
+            });
+          }),
         ),
         track(events.liveDictationPartial.listen((e) => setPartial(e.payload))),
         track(
@@ -70,7 +83,10 @@ export const useLiveDictation = (handlers: Handlers = {}) => {
       setSettings(snapshot.settings as LiveSettings);
       setStatus(snapshot.status);
       setPartial(snapshot.partial);
-      snapshot.lines.forEach((line) => handlersRef.current.onLine?.(line));
+      snapshot.lines.forEach((line) => {
+        newest.current = Math.max(newest.current, line.id);
+        handlersRef.current.onLine?.(line);
+      });
     };
 
     start().catch((e) => console.error("Live Dictation failed to load:", e));

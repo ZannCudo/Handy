@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { platform, version } from "@tauri-apps/plugin-os";
@@ -14,7 +20,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { commands, type CaptionLine } from "@/bindings";
+import { commands, type CaptionDraft, type CaptionLine } from "@/bindings";
 import { useLiveDictation } from "@/hooks/useLiveDictation";
 import { syncLanguageFromSettings } from "@/i18n";
 import {
@@ -24,9 +30,11 @@ import {
   type LiveSettings,
 } from "@/lib/liveDictation";
 import { getLanguageDirection } from "@/lib/utils/rtl";
-import { PRESETS, THEMES, themeStyle } from "./themes";
+import { useSmoothFollow } from "./useSmoothFollow";
+import { colorsOf, PRESETS, THEMES, themeStyle } from "./themes";
 
 const MAX_LINES = 5000;
+const DRAFT_MODES: CaptionDraft[] = ["separate", "inline", "hidden"];
 
 const GRIPS = [
   ["n", "North"],
@@ -46,21 +54,21 @@ const squareCorners = () =>
 
 const LiveCaptions: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const flowRef = useRef<HTMLDivElement>(null);
   // React renders the editor empty and never touches its content: lines are
   // added by hand, so the caret, selection and the user's edits survive.
   const editorRef = useRef<HTMLDivElement>(null);
   const lines = useRef(new Map<number, CaptionLine>());
   const painted = useRef(new Set<number>());
   const settingsRef = useRef<LiveSettings | null>(null);
-  const stick = useRef(true);
-  /** The layout the last scroll was seen in. */
-  const layout = useRef("");
+  const inlineRef = useRef<HTMLDivElement>(null);
+  const { scrollRef, flowRef, rollRef, scrollHandlers, behind, jumpToLatest } =
+    useSmoothFollow();
 
   const [hasText, setHasText] = useState(false);
-  const [scrolledUp, setScrolledUp] = useState(false);
+  /** Originals still being translated, by line id. */
+  const [pending, setPending] = useState<ReadonlyMap<number, string>>(
+    new Map(),
+  );
   const [panelOpen, setPanelOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -71,6 +79,16 @@ const LiveCaptions: React.FC = () => {
     let element = editor.querySelector<HTMLDivElement>(
       `[data-id="${line.id}"]`,
     );
+    // Untranslated text is a draft: it joins the captions only when the
+    // user wants drafts among them.
+    const draft = settingsRef.current?.draft ?? "separate";
+    if (line.pending && draft !== "inline") {
+      if (element && !element.dataset.edited) {
+        element.remove();
+        painted.current.delete(line.id);
+      }
+      return;
+    }
     if (!element) {
       // Painted before and gone now: the user deleted it.
       if (painted.current.has(line.id)) return;
@@ -96,6 +114,13 @@ const LiveCaptions: React.FC = () => {
     useLiveDictation({
       onLine: (line) => {
         lines.current.set(line.id, line);
+        setPending((previous) => {
+          if (!line.pending && !previous.has(line.id)) return previous;
+          const next = new Map(previous);
+          if (line.pending) next.set(line.id, line.text);
+          else next.delete(line.id);
+          return next;
+        });
         if (lines.current.size > MAX_LINES) {
           const oldest = lines.current.keys().next().value;
           if (oldest !== undefined) lines.current.delete(oldest);
@@ -105,6 +130,7 @@ const LiveCaptions: React.FC = () => {
       onCleared: () => {
         lines.current.clear();
         painted.current.clear();
+        setPending(new Map());
         if (editorRef.current) editorRef.current.textContent = "";
         setHasText(false);
       },
@@ -113,7 +139,12 @@ const LiveCaptions: React.FC = () => {
 
   useEffect(() => {
     lines.current.forEach(paint);
-  }, [settings?.show_original, settings?.show_timestamps, paint]);
+  }, [
+    settings?.show_original,
+    settings?.show_timestamps,
+    settings?.draft,
+    paint,
+  ]);
 
   useEffect(() => {
     syncLanguageFromSettings();
@@ -137,52 +168,31 @@ const LiveCaptions: React.FC = () => {
     return () => editor.removeEventListener("beforeinput", markEdited);
   }, []);
 
-  // Follow new text, unless the user scrolled back or is selecting.
-  useEffect(() => {
-    const scroll = scrollRef.current;
-    const flow = flowRef.current;
-    if (!scroll || !flow) return;
-    const follow = () => {
-      const selection = window.getSelection();
-      const selecting =
-        !!selection &&
-        !selection.isCollapsed &&
-        flow.contains(selection.anchorNode);
-      if (stick.current && !selecting) scroll.scrollTop = scroll.scrollHeight;
-      layout.current = `${scroll.clientWidth} ${scroll.clientHeight} ${scroll.scrollHeight}`;
-    };
-    const observer = new ResizeObserver(follow);
-    observer.observe(scroll);
-    observer.observe(flow);
-    return () => observer.disconnect();
-  }, []);
+  const draftMode = settings?.draft ?? "separate";
+  /** Everything that may still change, oldest first. */
+  const draftText = [...pending.values(), partial.tentative]
+    .filter(Boolean)
+    .join(" ");
+  const drafting = draftMode !== "hidden" && !!draftText;
 
-  const onScroll = () => {
-    const scroll = scrollRef.current;
-    if (!scroll) return;
-    // A scroll that comes with a resize or rewrap isn't the user's.
-    const seen = `${scroll.clientWidth} ${scroll.clientHeight} ${scroll.scrollHeight}`;
-    const moved = layout.current !== seen;
-    layout.current = seen;
-    if (moved && stick.current) return;
-    stick.current =
-      scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 12;
-    setScrolledUp(!stick.current);
-  };
-
-  const jumpToLatest = () => {
-    window.getSelection()?.removeAllRanges();
-    stick.current = true;
-    setScrolledUp(false);
-    const scroll = scrollRef.current;
-    if (scroll) scroll.scrollTop = scroll.scrollHeight;
-  };
+  // Drafts in line with the captions may shrink when rewritten. Holding the
+  // height they reached keeps the text from bouncing.
+  useLayoutEffect(() => {
+    const block = inlineRef.current;
+    if (!block) return;
+    if (!partial.tentative && !partial.committed) {
+      block.style.minHeight = "";
+    } else if (draftMode === "inline") {
+      block.style.minHeight = `${block.offsetHeight}px`;
+    }
+  }, [partial, draftMode]);
 
   /** Everything on screen, including edits and the sentence in progress. */
   const transcript = () =>
     [
       editorRef.current?.innerText.trim() ?? "",
-      `${partial.committed}${partial.tentative}`.trim(),
+      partial.committed.trim(),
+      draftMode === "hidden" ? "" : draftText.trim(),
     ]
       .filter(Boolean)
       .join("\n");
@@ -268,7 +278,8 @@ const LiveCaptions: React.FC = () => {
 
   const listening = status?.state === "listening";
   const error = status?.error;
-  const inProgress = partial.committed || partial.tentative;
+  const inProgress = !!partial.committed || drafting;
+  const showStrip = draftMode === "separate" && (running || drafting);
   const barPinned = panelOpen || !listening || !!status?.behind;
 
   const statusText = () => {
@@ -303,7 +314,6 @@ const LiveCaptions: React.FC = () => {
 
   return (
     <div
-      ref={rootRef}
       className="captions"
       data-square={squareCorners()}
       dir={getLanguageDirection(i18n.language)}
@@ -368,10 +378,7 @@ const LiveCaptions: React.FC = () => {
             {THEMES.map((theme) => {
               const colors =
                 theme === "custom"
-                  ? {
-                      background: settings.custom_background,
-                      text: settings.custom_text,
-                    }
+                  ? colorsOf({ ...settings, theme })
                   : PRESETS[theme];
               return (
                 <button
@@ -393,26 +400,14 @@ const LiveCaptions: React.FC = () => {
             })}
           </div>
           {settings.theme === "custom" && (
-            <>
-              <label>
-                {t("settings.liveDictation.background.title")}
-                <input
-                  type="color"
-                  value={settings.custom_background}
-                  onChange={(e) =>
-                    update({ custom_background: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                {t("settings.liveDictation.textColor.title")}
-                <input
-                  type="color"
-                  value={settings.custom_text}
-                  onChange={(e) => update({ custom_text: e.target.value })}
-                />
-              </label>
-            </>
+            <label>
+              {t("settings.liveDictation.background.title")}
+              <input
+                type="color"
+                value={settings.custom_background}
+                onChange={(e) => update({ custom_background: e.target.value })}
+              />
+            </label>
           )}
           <label>
             {t("settings.liveDictation.opacity.title")}
@@ -424,6 +419,46 @@ const LiveCaptions: React.FC = () => {
               onChange={(e) => update({ opacity: Number(e.target.value) })}
             />
           </label>
+          <label>
+            {t("settings.liveDictation.draft.title")}
+            <select
+              value={settings.draft}
+              onChange={(e) =>
+                update({ draft: e.target.value as CaptionDraft })
+              }
+            >
+              {DRAFT_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {t(`settings.liveDictation.draft.${mode}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(
+            [
+              ["confirmed_color", "confirmedColor", "text"],
+              ["unconfirmed_color", "unconfirmedColor", "draft"],
+            ] as const
+          ).map(([field, name, part]) => (
+            <label key={field}>
+              {t(`settings.liveDictation.${name}.title`)}
+              <input
+                type="color"
+                value={colorsOf(settings)[part]}
+                onChange={(e) => update({ [field]: e.target.value })}
+              />
+            </label>
+          ))}
+          {(settings.confirmed_color || settings.unconfirmed_color) && (
+            <button
+              type="button"
+              onClick={() =>
+                update({ confirmed_color: null, unconfirmed_color: null })
+              }
+            >
+              {t("settings.liveDictation.resetColor")}
+            </button>
+          )}
           {(
             [
               ["show_original", "showOriginal"],
@@ -447,27 +482,37 @@ const LiveCaptions: React.FC = () => {
         ref={scrollRef}
         className="scroll"
         style={barPinned ? { marginTop: 32 } : undefined}
-        onScroll={onScroll}
+        {...scrollHandlers}
       >
         <div ref={flowRef} className="flow">
-          <div
-            ref={editorRef}
-            className="editor"
-            role="textbox"
-            aria-multiline="true"
-            aria-label={t("captions.editor")}
-            contentEditable="plaintext-only"
-            suppressContentEditableWarning
-            spellCheck={false}
-          />
-          {inProgress && (
-            <div className="partial" dir="auto">
+          <div ref={rollRef}>
+            <div
+              ref={editorRef}
+              className="editor"
+              role="textbox"
+              aria-multiline="true"
+              aria-label={t("captions.editor")}
+              contentEditable="plaintext-only"
+              suppressContentEditableWarning
+              spellCheck={false}
+            />
+            <div ref={inlineRef} className="current" dir="auto">
               {partial.committed}
-              <span className="tentative">{partial.tentative}</span>
+              {draftMode === "inline" && (
+                <span className="tentative">{partial.tentative}</span>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
+
+      {showStrip && (
+        <div className="draft" aria-label={t("captions.draft")} dir="auto">
+          <div>
+            <span>{draftText}</span>
+          </div>
+        </div>
+      )}
 
       {error ? (
         <div className="message" role="alert">
@@ -478,7 +523,7 @@ const LiveCaptions: React.FC = () => {
         !hasText && !inProgress && <div className="message">{emptyText()}</div>
       )}
 
-      {scrolledUp && (
+      {behind && (
         <button type="button" className="latest" onClick={jumpToLatest}>
           {t("captions.latest")}
         </button>
